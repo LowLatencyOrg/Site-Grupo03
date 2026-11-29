@@ -90,6 +90,7 @@ function buscarRankingProcessos(idServidor, idUsuario) {
             rp.posicao,
             rp.pid,
             rp.usuario,
+            rp.nome_processo,
             rp.cpu_porcent AS cpu,
             rp.ram_porcent AS ram,
             DATE_FORMAT(rp.dia_hora, '%d/%m/%Y %H:%i:%s') AS dia_hora
@@ -102,7 +103,7 @@ function buscarRankingProcessos(idServidor, idUsuario) {
             FROM usuario u
             WHERE u.id_usuario = ${idUsuario}
         )
-        ORDER BY rp.id_ranking ASC
+        ORDER BY rp.posicao ASC
         LIMIT 5;
     `;
 

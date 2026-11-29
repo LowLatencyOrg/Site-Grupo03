@@ -91,7 +91,7 @@
                 </section>
 
                 <section class="lateral-card" aria-label="Componente com mais problemas no dia">
-                    <h2>Componente que mais apresentou problemas hoje/h2>
+                    <h2>Componente que mais apresentou problemas hoje</h2>
                     <div id="componenteProblemas" class="componente-problema">
                         <span>Carregando...</span>
                     </div>
@@ -172,10 +172,17 @@ function numero(valor) {
     return Number.isFinite(convertido) ? convertido : null;
 }
 
+// Tipos de dados do banco não são unidades de medida para a interface.
+function unidadeExibicao(leitura) {
+    const unidade = String(leitura?.unidade || '').trim();
+    return /^(int|integer|double|float|decimal|number|numeric|bigint|smallint|tinyint)$/.test(normalizar(unidade))
+        ? '' : unidade;
+}
+
 function formatarValor(leitura, inteiro = false) {
     if (!leitura || numero(leitura.valor) === null) return '--';
     const valor = numero(leitura.valor);
-    const unidade = leitura.unidade || '';
+    const unidade = unidadeExibicao(leitura);
     const casas = inteiro ? 0 : 2;
     const numeroFormatado = valor.toLocaleString('pt-BR', {
         minimumFractionDigits: 0,
@@ -186,7 +193,7 @@ function formatarValor(leitura, inteiro = false) {
         return `${numeroFormatado}%`;
     }
 
-    return unidade ? `${numeroFormatado} ${unidade}` : numeroFormatado;
+    return unidade ? `${numeroFormatado} ${escaparHtml(unidade)}` : numeroFormatado;
 }
 
 function leituraDoComponente(componente, localizador) {
@@ -286,14 +293,14 @@ function abrirAba(card, chave) {
 
 function calcularEscala(leitura, percentual) {
     const valor = Math.max(0, numero(leitura?.valor) || 0);
-    const alerta = Math.max(0, numero(leitura?.limite_alerta) || 0);
-    const critico = Math.max(alerta, numero(leitura?.limite_critico) || alerta);
+    const alerta = numero(leitura?.limite_alerta);
+    const critico = numero(leitura?.limite_critico);
 
     let maximo;
     if (percentual) {
-        maximo = Math.max(100, valor, critico);
+        maximo = Math.max(100, valor, alerta ?? 0, critico ?? 0);
     } else {
-        maximo = Math.max(1, valor, critico) * 1.2;
+        maximo = Math.ceil(Math.max(1, valor, alerta ?? 0, critico ?? 0) * 1.2);
     }
 
     return { valor, alerta, critico, maximo };
@@ -305,9 +312,10 @@ function posicaoRegua(valor, maximo) {
 }
 
 function formatarNumeroRegua(valor, percentual, unidade) {
-    const formatado = Number(valor || 0).toLocaleString('pt-BR', { maximumFractionDigits: percentual ? 1 : 0 });
+    if (valor === null) return '--';
+    const formatado = Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: percentual ? 1 : 0 });
     if (percentual) return `${formatado}%`;
-    return unidade ? `${formatado} ${unidade}` : formatado;
+    return unidade ? `${formatado} ${escaparHtml(unidade)}` : formatado;
 }
 
 function htmlRegua(leitura, percentual) {
@@ -319,23 +327,35 @@ function htmlRegua(leitura, percentual) {
     const pAlerta = posicaoRegua(escala.alerta, escala.maximo);
     const pCritico = posicaoRegua(escala.critico, escala.maximo);
     const pValor = posicaoRegua(escala.valor, escala.maximo);
-    const unidade = percentual ? '%' : (leitura.unidade || '');
+    const unidade = percentual ? '%' : unidadeExibicao(leitura);
+    const limitesValidos = escala.alerta !== null && escala.critico !== null &&
+        escala.alerta >= 0 && escala.critico > escala.alerta;
 
-    const gradiente = `linear-gradient(to right,
-        var(--ok) 0%, var(--ok) ${pAlerta}%,
-        var(--atencao) ${pAlerta}%, var(--atencao) ${pCritico}%,
-        var(--critico) ${pCritico}%, var(--critico) 100%)`;
+    // Transições suaves que chegam ao amarelo e ao vermelho nos limites reais.
+    const gradiente = limitesValidos ? `linear-gradient(to right,
+        var(--ok) 0%, var(--ok) ${pAlerta * .65}%,
+        var(--alerta) ${pAlerta}%,
+        var(--alerta) ${pAlerta + (pCritico - pAlerta) * .35}%,
+        var(--critico) ${pCritico}%, var(--critico) 100%)` : 'var(--borda-forte)';
 
     return `
         <div class="regua-wrapper">
             <div class="regua" style="background:${gradiente}">
-                <span class="regua-marcador" style="left:${pValor}%" title="Valor atual"></span>
+                ${limitesValidos ? `
+                    <span class="regua-limite" style="left:${pAlerta}%" title="Limite de alerta"></span>
+                    <span class="regua-limite" style="left:${pCritico}%" title="Limite crítico"></span>
+                ` : ''}
+                ${numero(leitura.valor) !== null ? `<span class="regua-marcador" style="left:${pValor}%" title="Valor atual"></span>` : ''}
             </div>
             <div class="regua-legendas">
-                <span style="left:0%">0</span>
-                <span class="alerta" style="left:${pAlerta}%">Alerta ${formatarNumeroRegua(escala.alerta, percentual, unidade)}</span>
-                <span class="critico" style="left:${pCritico}%">Crítico ${formatarNumeroRegua(escala.critico, percentual, unidade)}</span>
-                <span style="left:100%">${formatarNumeroRegua(escala.maximo, percentual, unidade)}</span>
+                <div class="regua-extremos">
+                    <span>${formatarNumeroRegua(0, percentual, unidade)}</span>
+                    <span>${formatarNumeroRegua(escala.maximo, percentual, unidade)}</span>
+                </div>
+                <div class="regua-limites">
+                    <span class="alerta">Alerta ${formatarNumeroRegua(escala.alerta, percentual, unidade)}</span>
+                    <span class="critico">Crítico ${formatarNumeroRegua(escala.critico, percentual, unidade)}</span>
+                </div>
             </div>
         </div>
     `;
@@ -507,6 +527,7 @@ function renderizarRanking() {
                     <th>#</th>
                     <th>PID</th>
                     <th>Usuário</th>
+                    <th>Processo</th>
                     <th>CPU</th>
                     <th>RAM</th>
                 </tr>
@@ -517,6 +538,10 @@ function renderizarRanking() {
                         <td>${escaparHtml(processo.posicao || indice + 1)}</td>
                         <td>${escaparHtml(processo.pid)}</td>
                         <td>${escaparHtml(processo.usuario)}</td>
+                        <td class="nome-processo"
+                            title="${escaparHtml(processo.nome_processo)}">
+                            ${escaparHtml(processo.nome_processo || 'Desconhecido')}
+                        </td>
                         <td>${numero(processo.cpu)?.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) ?? '--'}%</td>
                         <td>${numero(processo.ram)?.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) ?? '--'}%</td>
                     </tr>

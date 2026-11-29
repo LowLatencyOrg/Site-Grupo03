@@ -59,7 +59,7 @@
 
 .kajio-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 420px;
     gap: 16px;
     align-items: stretch;
 }
@@ -192,7 +192,7 @@
 }
 
 .tag-status.alerta {
-    color: var(--atencao);
+    color: var(--alerta);
     background: rgba(255, 194, 34, .11);
     border: 1px solid rgba(255, 194, 34, .2);
 }
@@ -218,25 +218,28 @@
 }
 
 .valor-destaque {
-    margin: auto 0;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    margin: 0;
     text-align: center;
     font: 700 52px/1 var(--fonte-titulo);
     color: var(--texto);
     font-variant-numeric: tabular-nums;
 }
 
-.valor-destaque.alerta { color: var(--atencao); }
+.valor-destaque.alerta { color: var(--alerta); }
 .valor-destaque.critico { color: var(--critico); }
 
 .regua-wrapper {
-    margin-top: auto;
-    padding-top: 20px;
+    flex: 0 0 auto;
 }
 
 .regua {
     position: relative;
     width: 100%;
-    height: 10px;
+    height: 12px;
     border-radius: 999px;
     background: var(--borda);
 }
@@ -252,31 +255,47 @@
     box-shadow: 0 0 0 2px rgba(9, 13, 22, .7);
 }
 
+.regua-limite {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(9, 13, 22, .65);
+    transform: translateX(-50%);
+}
+
+.regua-marcador {
+    z-index: 1;
+}
+
 .regua-legendas {
-    position: relative;
-    height: 34px;
-    margin-top: 6px;
+    display: grid;
+    gap: 6px;
+    margin-top: 9px;
     color: var(--texto-secundario);
-    font-size: 10px;
+    font-size: 11px;
+    line-height: 1.3;
     font-variant-numeric: tabular-nums;
 }
 
+.regua-extremos,
+.regua-limites {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
 .regua-legendas span {
-    position: absolute;
-    transform: translateX(-50%);
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-.regua-legendas span:first-child {
-    left: 0 !important;
-    transform: none;
+.regua-extremos span:last-child,
+.regua-limites span:last-child {
+    text-align: right;
 }
 
-.regua-legendas span:last-child {
-    transform: translateX(-100%);
-}
-
-.regua-legendas .alerta { color: var(--atencao); }
+.regua-legendas .alerta { color: var(--alerta); }
 .regua-legendas .critico { color: var(--critico); }
 
 .grafico-mini {
@@ -332,14 +351,23 @@
     text-align: right;
 }
 
+.lateral-card:has(#processosZumbis) h2 {
+    margin-bottom: 0;
+}
+
 .kpi-lateral-conteudo {
     flex: 1;
+    min-height: 110px;
     display: flex;
     flex-direction: column;
 }
 
 .kpi-lateral-valor {
-    margin: auto 0;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    margin: 0;
     text-align: center;
     font: 700 48px/1 var(--fonte-titulo);
     font-variant-numeric: tabular-nums;
@@ -387,6 +415,25 @@
 
 .carregando {
     pointer-events: none;
+}
+
+#rankingProcessos {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.ranking-tabela th,
+.ranking-tabela td {
+    padding-left: 5px;
+    padding-right: 5px;
+    white-space: nowrap;
+}
+
+.ranking-tabela .nome-processo {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 @media (max-width: 1180px) {
@@ -439,5 +486,5 @@
     }
 }
 
-.kpi-lateral-valor.alerta { color: var(--atencao); }
+.kpi-lateral-valor.alerta { color: var(--alerta); }
 .kpi-lateral-valor.critico { color: var(--critico); }
