@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LowLatency | Diagnóstico Individual</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/dash-marcela.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="conteiner navbar-conteudo">
+            <a href="../index.html" class="logo">
+                <img src="../assets/icon/logobranca.png" class="logo-imagem" alt="">
+                <span>Low<span class="logo-destaque">Latency</span></span>
+            </a>
+
+            <nav class="botoes-dashboards" aria-label="Dashboards individuais">
+                <a href="dash-kajio.html" class="botao-nav">Diagnóstico</a>
+                <a href="dash-marcela.html" class="botao-nav">Disponibilidade de Servidores</a>
+                <a href="" class="botao-nav">Individual 3</a>
+                <a href="" class="botao-nav">Individual 4</a>
+                <a href="" class="botao-nav">Individual 5</a>
+            </nav>
+
+            <div class="botoes-nav">
+                <a href="dashboard-principal.html" class="botao-nav">
+                    Voltar para Dashboard Principal
+                    <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    
+<main class="dashboard-marcela" id="dashboardMarcela">
+    <section class="marcela-topo">
+
+        <div class="marcela-controle-servidor">
+            <label for="selectServidor">Servidor monitorado</label>
+            <select id="selectServidor">
+                <option value="">Carregando servidores...</option>
+            </select>
+        </div>
+        
+
+        <div class="marcela-identificacao">
+            <h1>Disponibilidade de Servidores</h1>
+            <p>Última leitura: <time id="ultimaAtualizacao">--</time></p>
+        </div>
+
+    </section>
+
+    <section class="marcela-status">
+
+        <div class="status-info">
+            <span class="status-legenda">STATUS ATUAL DO SERVIDOR</span>
+
+            <div class="status-indicador">
+                <span id="statusIcone" class="status-icone">●</span>
+                <h2 id="statusServidor">Carregando...</h2>
+            </div>
+
+            <p>Condição atual do servidor monitorado</p>
+        </div>
+
+        <div class="disponibilidade-info">
+            <span class="status-legenda">DISPONIBILIDADE NAS ÚLTIMAS 24 HORAS</span>
+
+            <strong id="percentualDisponibilidade">--%</strong>
+
+            <div class="barra-disponibilidade">
+                <div id="barraDisponibilidade"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="marcela-indicadores">
+
+        <article class="indicador-card">
+            <div class="indicador-topo">
+                <span>QUEDAS REGISTRADAS</span>
+                <span class="indicador-icone">!</span>
+            </div>
+
+            <strong id="quantidadeQuedas">--</strong>
+            <p>Ocorrências registradas</p>
+        </article>
+
+        <article class="indicador-card">
+            <div class="indicador-topo">
+                <span>TEMPO INDISPONÍVEL</span>
+                <span class="indicador-icone">◷</span>
+            </div>
+
+            <strong id="tempoIndisponivel">--</strong>
+            <p>Tempo acumulado de indisponibilidade</p>
+        </article>
+
+    </section>
+
+</main>
+
+
+<script>
+
+let idUsuario = sessionStorage.ID_USUARIO;
+
+let servidores = [];
+
+let selectServidor = document.getElementById("selectServidor");
+
+let statusServidor = document.getElementById("statusServidor");
+let statusIcone = document.getElementById("statusIcone");
+let statusIndicador = document.querySelector(".status-indicador");
+
+let percentualDisponibilidade = document.getElementById("percentualDisponibilidade");
+let barraDisponibilidade = document.getElementById("barraDisponibilidade");
+
+let quantidadeQuedas = document.getElementById("quantidadeQuedas");
+let tempoIndisponivel = document.getElementById("tempoIndisponivel");
+
+let ultimaAtualizacao = document.getElementById("ultimaAtualizacao");
+
+
+function buscarServidores() {
+
+    fetch(`/dashboardDisponibilidade/kpis/${idUsuario}`)
+        .then(function (resposta) {
+
+            if (!resposta.ok) {
+                throw new Error("Erro ao buscar os servidores!");
+            }
+
+            return resposta.json();
+        })
+        .then(function (dados) {
+
+            servidores = dados;
+
+            selectServidor.innerHTML = "";
+
+            servidores.forEach(function (servidor) {
+
+                let opcao = document.createElement("option");
+
+                opcao.value = servidor.id_servidor;
+                opcao.textContent = servidor.hostname;
+
+                selectServidor.appendChild(opcao);
+
+            });
+
+            if (servidores.length > 0) {
+                atualizarDashboard(servidores[0]);
+            }
+
+        })
+        .catch(function (erro) {
+            console.log("Erro:", erro);
+            selectServidor.innerHTML =
+                '<option value="">Erro ao carregar servidores</option>';
+        });
+}
+
+function atualizarDashboard(servidor) {
+
+    let indisponivel = servidor.status_atual === "INDISPONIVEL";
+
+    statusServidor.textContent = indisponivel
+        ? "Indisponível"
+        : "Disponível";
+
+    statusIcone.textContent = "●";
+
+    statusIndicador.classList.toggle("indisponivel", indisponivel);
+
+    let disponibilidade = Number(servidor.disponibilidade_24h);
+
+    percentualDisponibilidade.textContent =
+        disponibilidade.toFixed(2).replace(".", ",") + "%";
+
+    barraDisponibilidade.style.width =
+        Math.max(0, Math.min(100, disponibilidade)) + "%";
+
+    quantidadeQuedas.textContent = servidor.quantidade_quedas;
+
+
+    tempoIndisponivel.textContent =
+        servidor.tempo_total_indisponivel || "00:00:00";
+
+
+    ultimaAtualizacao.textContent =
+        new Date().toLocaleTimeString("pt-BR");
+
+}
+
+selectServidor.addEventListener("change", function () {
+
+    let servidorSelecionado = servidores.find(function (servidor) {
+        return servidor.id_servidor == selectServidor.value;
+    });
+
+    if (servidorSelecionado) {
+        atualizarDashboard(servidorSelecionado);
+    }
+
+});
+
+if (!idUsuario) {
+
+    console.log("Usuário não identificado!");
+
+} else {
+
+    buscarServidores();
+
+}
+
+</script>
+</body>
+</html>

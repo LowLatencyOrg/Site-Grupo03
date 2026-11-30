@@ -33,9 +33,14 @@ var excluirServidorRouter = require("./src/routes/excluirServidor");
 var excluirUsuarioRouter = require("./src/routes/excluirUsuario");
 var excluirComponenteRouter = require("./src/routes/excluirComponente");
 var jiraRouter = require("./src/routes/jira");
+<<<<<<< Updated upstream
 var dashboardPreditivaRouter = require("./src/routes/dashboardPreditiva");
 var { iniciarMonitorPreditivo } = require("./src/services/monitorPreditivoWorker");
 var dashboardLaraRouter = require("./src/routes/dashboardLara");
+=======
+var dashboardDisponibilidadeRouter = require("./src/routes/dashboardDisponibilidade");
+
+>>>>>>> Stashed changes
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -61,8 +66,13 @@ app.use("/excluirServidor", excluirServidorRouter);
 app.use("/excluirUsuario", excluirUsuarioRouter);
 app.use("/excluirComponente", excluirComponenteRouter);
 app.use("/api/jira", jiraRouter);
+<<<<<<< Updated upstream
 app.use("/dashboardPreditiva", dashboardPreditivaRouter);
 app.use("/dashboardLara", dashboardLaraRouter);
+=======
+app.use("/dashboardDisponibilidade", dashboardDisponibilidadeRouter);
+
+>>>>>>> Stashed changes
 
 app.listen(PORTA_APP, function () {
     console.log(`

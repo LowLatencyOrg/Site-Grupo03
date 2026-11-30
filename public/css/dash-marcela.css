@@ -1,0 +1,276 @@
+.dashboard-marcela {
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 25px 48px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+}
+
+.marcela-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+}
+
+.marcela-controle-servidor {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 280px;
+}
+
+.marcela-controle-servidor label {
+    color: var(--texto-secundario);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#selectServidor {
+    width: 100%;
+    padding: 10px 12px;
+    background: #0b111e;
+    color: var(--texto);
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font: 500 13px var(--fonte-corpo);
+    cursor: pointer;
+}
+
+#selectServidor:focus {
+    border-color: var(--destaque);
+}
+
+.marcela-identificacao {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+}
+
+.marcela-identificacao h1 {
+    color: var(--texto);
+    font-family: var(--fonte-titulo);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.marcela-identificacao p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.marcela-status {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.status-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+}
+
+.status-legenda {
+    color: var(--texto-secundario);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.status-indicador {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-icone {
+    color: var(--ok);
+    font-size: 25px;
+    line-height: 1;
+}
+
+.status-indicador h2 {
+    color: var(--ok);
+    font-family: var(--fonte-titulo);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.status-info p {
+    color: var(--texto-secundario);
+    font-size: 13px;
+}
+
+.disponibilidade-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+
+    padding-left: 30px;
+    border-left: 1px solid var(--borda-forte);
+}
+
+.disponibilidade-info strong {
+    color: var(--destaque);
+    font-family: var(--fonte-titulo);
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.barra-disponibilidade {
+    width: 100%;
+    height: 9px;
+
+    background: var(--borda-forte);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.barra-disponibilidade div {
+    width: 0%;
+    height: 100%;
+
+    background: var(--destaque);
+    border-radius: 20px;
+
+    transition: width 0.4s ease;
+}
+
+.marcela-indicadores {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.indicador-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 24px;
+
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+
+    transition: border-color 0.2s ease,
+                background 0.2s ease;
+}
+
+.indicador-card:hover {
+    background: var(--card-hover);
+    border-color: var(--borda-forte);
+}
+
+.indicador-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    color: var(--texto-secundario);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.indicador-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    color: var(--destaque);
+    background: rgba(104, 221, 168, 0.10);
+
+    border-radius: 8px;
+    font-size: 18px;
+}
+
+.indicador-card strong {
+    color: var(--texto);
+    font-family: var(--fonte-titulo);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.indicador-card p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.status-indicador.indisponivel .status-icone,
+.status-indicador.indisponivel h2 {
+    color: var(--critico);
+}
+
+@media (max-width: 768px) {
+    .dashboard-marcela {
+        padding: 24px 16px 36px;
+    }
+
+    .marcela-topo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .marcela-controle-servidor {
+        width: 100%;
+    }
+
+    .marcela-controle-servidor select {
+        width: 100%;
+    }
+
+    .marcela-identificacao {
+        align-items: flex-start;
+    }
+
+    .marcela-identificacao h1 {
+        font-size: 29px;
+    }
+
+    .marcela-status {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 24px;
+    }
+
+    .disponibilidade-info {
+        padding-left: 0;
+        padding-top: 24px;
+        border-left: none;
+        border-top: 1px solid var(--borda-forte);
+    }
+}
+
+@media (max-width: 480px) {
+    .marcela-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .status-indicador h2 {
+        font-size: 25px;
+    }
+
+    .disponibilidade-info strong {
+        font-size: 40px;
+    }
+}
