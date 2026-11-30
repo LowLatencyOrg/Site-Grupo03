@@ -33,7 +33,7 @@ var excluirServidorRouter = require("./src/routes/excluirServidor");
 var excluirUsuarioRouter = require("./src/routes/excluirUsuario");
 var excluirComponenteRouter = require("./src/routes/excluirComponente");
 var jiraRouter = require("./src/routes/jira");
-
+var dashboardLaraRouter = require("./src/routes/dashboardLara");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -59,7 +59,7 @@ app.use("/excluirServidor", excluirServidorRouter);
 app.use("/excluirUsuario", excluirUsuarioRouter);
 app.use("/excluirComponente", excluirComponenteRouter);
 app.use("/api/jira", jiraRouter);
-
+app.use("/dashboardLara", dashboardLaraRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

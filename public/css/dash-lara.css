@@ -1,0 +1,640 @@
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --fundo: #090d16;
+    --card: #111a2d;
+    --borda: #1e293b;
+    --texto: #f1f5f9;
+    --texto-secundario: #94a3b8;
+    --destaque: #68dda8;
+
+    --normal: #68dda8;
+    --alerta: #f5a524;
+    --anomalia: #f43f5e;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: 'Inter', sans-serif;
+}
+
+/* Tela inteira sem rolagem: navbar em cima e o resto ocupa a altura que sobra */
+.tela {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ---------- NAVBAR (igual às outras telas do grupo) ---------- */
+
+.logo-destaque {
+    color: var(--destaque);
+}
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    min-height: 72px;
+    padding: 0 3%;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    background: rgba(9, 13, 22, 0.97);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+    backdrop-filter: blur(14px);
+}
+
+.navbar-conteudo {
+    width: 100%;
+    max-width: 100%;
+    min-height: 72px;
+    margin: 0 auto;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.botoes-dashboards {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--texto);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.logo img {
+    display: block;
+    width: 42px;
+    height: 42px;
+    max-width: 42px;
+    max-height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.botao-nav {
+    padding: 10px 14px;
+    border: 1px solid #334155;
+    border-radius: 5px;
+
+    color: var(--texto);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.botao-nav:hover,
+.botao-nav.ativo {
+    color: var(--destaque);
+    border-color: var(--destaque);
+}
+
+
+/* ---------- ÁREA PRINCIPAL: 2 colunas ---------- */
+
+.dashboard {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px 28px;
+    flex: 1;
+    min-height: 0;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: stretch;
+    gap: 22px;
+}
+
+
+/* ---------- COLUNA DA ESQUERDA: impressão digital + KPIs ---------- */
+
+.kpis {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin-top: 0;
+    transform: none;
+
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 14px;
+}
+
+.kpi-geral {
+    min-width: 0;
+    min-height: 0;
+    padding: 18px 20px;
+
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.digital {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.servidor-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.servidor-cabecalho h3 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.regua {
+    display: flex;
+    gap: 10px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+}
+
+.regua span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ponto {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.ponto-normal {
+    background: var(--normal);
+}
+
+.ponto-alerta {
+    background: var(--alerta);
+}
+
+.ponto-anomalia {
+    background: var(--anomalia);
+}
+
+/* Um bloco por servidor, dividindo a altura do card */
+.servidores {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.servidor {
+    min-height: 0;
+    padding: 10px 12px;
+
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 4px;
+
+    background: rgba(9, 13, 22, 0.45);
+    border: 1px solid var(--borda);
+
+    border-radius: 10px;
+
+    transition: border-color 0.2s;
+}
+
+.servidor .motivo.motivo-1 { color: var(--normal); }
+.servidor .motivo.motivo-2 { color: var(--alerta); }
+.servidor .motivo.motivo-3 { color: var(--anomalia); }
+
+.servidor-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.servidor-info span {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.motivo-1 { color: var(--normal); }
+.motivo-2 { color: var(--alerta); }
+.motivo-3 { color: var(--anomalia); }
+
+.losango {
+    position: relative;
+    min-height: 0;
+}
+
+.losango canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.motivo {
+    color: #cbd5e1;
+    font-size: 12px;
+    text-align: center;
+}
+
+.dica {
+    color: #64748b;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Os 2 KPIs lado a lado embaixo da impressão digital */
+.kpis-detalhes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.kpi {
+    min-width: 0;
+    min-height: 80px;
+    padding: 14px 18px;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.kpi span {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.kpi b {
+    color: #fff;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.kpi small {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.kpi-anomalia {
+    border-color: rgba(244, 63, 94, 0.55);
+}
+
+.kpi-anomalia b {
+    color: var(--anomalia);
+}
+
+
+/* ---------- COLUNA DA DIREITA: cabeçalho + gráfico ---------- */
+
+.conteudo {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pagina-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.pagina-topo h1 {
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.atualizacao {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+/* Bolinha verde de "ao vivo" */
+.atualizacao i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--destaque);
+    box-shadow: 0 0 0 4px rgba(104, 221, 168, 0.15);
+}
+
+.area-grafico {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cabecalho-grafico {
+    width: 100%;
+    min-height: 0;
+    padding: 18px 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+}
+
+.identificador-grafico {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--destaque);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.cabecalho-grafico h2 {
+    margin-bottom: 6px;
+    color: #fff;
+    font-size: 20px;
+}
+
+.cabecalho-grafico p {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.legenda {
+    padding: 0 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.legenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legenda i {
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+/* Resumo e controles do gráfico "Desvio do comportamento normal" */
+.resumo b {
+    color: var(--texto);
+}
+
+.resumo b.desvio-anomalia {
+    color: var(--anomalia);
+}
+
+.controles {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.linha-controles {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rotulo {
+    color: var(--texto-secundario);
+    font-size: 13px;
+}
+
+.controles select {
+    padding: 7px 10px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Ícones da legenda */
+.ico {
+    display: inline-block;
+}
+
+.legenda i.ico.ponto {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.legenda i.ico.faixa {
+    width: 12px;
+    height: 10px;
+    background: rgba(104, 221, 168, 0.15);
+    border: 1px dashed rgba(104, 221, 168, 0.5);
+}
+
+.legenda i.ico.linha {
+    width: 16px;
+    height: 0;
+    border-top: 2px solid var(--texto-secundario);
+}
+
+/* Botões de troca de métrica */
+.periodos {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    flex-shrink: 0;
+
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+}
+
+.periodos button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+
+    background: transparent;
+    color: var(--texto-secundario);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+
+    transition: background 0.2s, color 0.2s;
+}
+
+.periodos button:hover {
+    color: var(--texto);
+}
+
+.periodos button[aria-pressed="true"] {
+    background: var(--destaque);
+    color: var(--fundo);
+}
+
+.grafico {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    padding: 18px 22px;
+
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+}
+
+.grafico canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+
+/* ---------- TELAS MENORES (notebook 1366x768) ---------- */
+
+@media (max-height: 800px) {
+    .navbar,
+    .navbar-conteudo {
+        min-height: 62px;
+    }
+
+    .dashboard {
+        padding: 14px 22px;
+        gap: 16px;
+    }
+
+    .pagina-topo h1 {
+        font-size: 24px;
+    }
+
+    .cabecalho-grafico {
+        padding: 14px 18px;
+    }
+
+    .kpi {
+        min-height: 70px;
+        padding: 12px 16px;
+    }
+
+    .kpi b {
+        font-size: 22px;
+    }
+}
+
+
+/* ---------- CELULAR: aqui a rolagem volta, porque não cabe ---------- */
+
+@media (max-width: 768px) {
+    .tela {
+        height: auto;
+        overflow: auto;
+    }
+
+    .navbar,
+    .navbar-conteudo {
+        flex-direction: column;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .botoes-dashboards {
+        flex-wrap: wrap;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+        padding: 16px 14px;
+    }
+
+    .servidores {
+        grid-auto-rows: 260px;
+    }
+
+    .cabecalho-grafico {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .grafico {
+        height: 320px;
+        flex: none;
+    }
+}
+

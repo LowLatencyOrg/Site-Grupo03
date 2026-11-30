@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LowLatency | Detecção de Anomalias </title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/dash-lara.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+
+<body class="tela">
+
+    <header class="navbar">
+        <div class="conteiner navbar-conteudo">
+
+            <a href="../index.html" class="logo">
+                <img src="../assets/icon/logobranca.png" class="logo-imagem" alt="">
+                <span>Low<span class="logo-destaque">Latency</span></span>
+            </a>
+
+            <nav class="botoes-dashboards" aria-label="Dashboards individuais">
+                <a href="dash-kajio.html" class="botao-nav">Diagnóstico</a>
+                <a href="dash-lara.html" class="botao-nav ativo" aria-current="page">Detecção de Anomalias</a>
+                <a href="" class="botao-nav">Individual 3</a>
+                <a href="" class="botao-nav">Individual 4</a>
+                <a href="" class="botao-nav">Individual 5</a>
+            </nav>
+
+            <div class="botoes-nav">
+                <a href="dashboard-principal.html" class="botao-nav">
+                    Voltar para Dashboard Principal
+                    <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <!-- COLUNA DA ESQUERDA: impressão digital + 2 KPIs -->
+        <section class="kpis" aria-label="Impressão digital dos servidores">
+
+            <div class="kpi-geral digital">
+                <div class="servidor-cabecalho">
+                    <h3>Impressão Digital dos Servidores</h3>
+                    <span class="regua">
+                        <span><i class="ponto ponto-normal"></i>|z| ≤ 2</span>
+                        <span><i class="ponto ponto-alerta"></i>2 a 3</span>
+                        <span><i class="ponto ponto-anomalia"></i>&gt; 3</span>
+                    </span>
+                </div>
+
+                <!-- Um losango por servidor. Os cards são criados pelo JavaScript a partir do modelo abaixo -->
+                <div class="servidores" id="listaServidores"></div>
+
+                <p class="dica">Clique num vértice para ver a métrica no gráfico.</p>
+            </div>
+
+            <div class="kpis-detalhes">
+                <div class="kpi">
+                    <span>Em anomalia agora</span>
+                    <b id="kpiAnomaliaAgora">--</b>
+                    <small id="kpiAnomaliaTotal">métricas com |z| &gt; 3</small>
+                </div>
+                <div class="kpi">
+                    <span>Anomalias hoje</span>
+                    <b id="kpiAnomaliasHoje">--</b>
+                    <small>leituras com |z| &gt; 3</small>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- COLUNA DA DIREITA: cabeçalho + gráfico -->
+        <div class="conteudo">
+
+
+            <section class="area-grafico">
+                <!-- Gráfico "Desvio do comportamento normal" -->
+                <div class="cabecalho-grafico">
+                    <div>
+                        <span class="identificador-grafico">Desvio do comportamento normal</span>
+                        <h2 id="tituloGrafico">Uso da CPU</h2>
+                        <p class="resumo" id="subtituloGrafico"></p>
+                    </div>
+
+                    <div class="controles">
+                        <div class="linha-controles">
+                            <span class="rotulo">Servidor</span>
+                            <select id="servidorGrafico"></select>
+                        </div>
+                        <div class="periodos" role="group" aria-label="Métrica">
+                            <button data-p="cpu" aria-pressed="true">CPU</button>
+                            <button data-p="ram" aria-pressed="false">RAM</button>
+                            <button data-p="swap" aria-pressed="false">Swap</button>
+                            <button data-p="iops" aria-pressed="false">IOPS</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grafico">
+                    <canvas id="graficoBaseline" role="img"
+                        aria-label="Leituras dos últimos 15 minutos da métrica escolhida, com a faixa normal"></canvas>
+                </div>
+
+                <div class="legenda" id="legendaGrafico">
+                    <span><i class="ico ponto" style="background: var(--destaque)"></i>Leitura atual</span>
+                    <span><i class="ico faixa"></i>Faixa normal (média ± 2σ)</span>
+                    <span><i class="ico linha"></i>Média histórica</span>
+                    <span><i class="ico ponto" style="background: var(--anomalia)"></i>Anomalia (acima de 3σ)</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+
+
+        let parametros = new URLSearchParams(window.location.search);
+        let modoDemo = parametros.get('demo') == '1';
+        let idUsuario = sessionStorage.ID_USUARIO;
+
+
+        // Métricas do losango: componente e métrica do banco lowLatency
+        let metricas = {
+            cpu: { nome: 'CPU', titulo: 'Uso da CPU', componente: 1, metrica: 1, unidade: '%' },
+            ram: { nome: 'RAM', titulo: 'Uso da RAM', componente: 2, metrica: 1, unidade: '%' },
+            swap: { nome: 'Swap', titulo: 'Uso da Swap', componente: 2, metrica: 4, unidade: '%' },
+            iops: { nome: 'IOPS', titulo: 'IOPS do disco', componente: 3, metrica: 5, unidade: ' MB/s' }
+        };
+        let ordemMetricas = ['cpu', 'ram', 'swap', 'iops'];
+
+        let servidores = [];
+        let digitais = {};
+        let servidorAtual = null;
+        let metricaAtual = 'cpu';
+        let unidade = '%';
+
+        let nomesNivel = ['Sem status', 'Normal', 'Alerta', 'Anomalia'];
+        let cores = {
+            normal: '#68dda8',
+            alerta: '#f5a524',
+            anomalia: '#f43f5e',
+            linha: '#829bc2',
+            media: '#94a3b8'
+        };
+
+
+        // Classifica o z-score: 0 sem status, 1 normal, 2 alerta, 3 anomalia
+        function nivel(z) {
+
+            if (z == undefined || z == null) {
+                return 0;
+            }
+
+            let absoluto = Math.abs(z);
+
+            if (absoluto > 3) {
+                return 3;
+            } else if (absoluto > 2) {
+                return 2;
+            }
+
+            return 1;
+
+        }
+
+        function corNivel(n) {
+
+            if (n == 3) {
+                return cores.anomalia;
+            } else if (n == 2) {
+                return cores.alerta;
+            }
+
+            return cores.normal;
+
+        }
+
+        // Mostra o número ou "--" quando ainda não tem leitura
+        function formatar(valor, sufixo) {
+
+            if (valor == undefined || valor == null) {
+                return '--';
+            }
+
+            return Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + sufixo;
+
+        }
+
+        function nomeServidor(hostname) {
+
+            let partes = hostname.split('-');
+
+            for (let i = 0; i < partes.length; i++) {
+                partes[i] = partes[i].charAt(0).toUpperCase() + partes[i].slice(1);
+            }
+
+            return partes.join(' ');
+
+        }
+
+        // Frase curta explicando o z-core
+        function explicarZ(chave, z) {
+
+            if (z == undefined || z == null) {
+                return metricas[chave].nome + ' sem histórico suficiente';
+            }
+
+            let direcao = z >= 0 ? 'acima' : 'abaixo';
+
+            return metricas[chave].nome + ' ' + formatar(Math.abs(z), 'σ') + ' ' + direcao + ' do normal';
+
+        }
+
+
+        // Configuração geral do Chart.js
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.animation = false;
+
+
+
+
+        function criarCardServidor(servidor) {
+
+            let card = document.createElement('div');
+            card.className = 'servidor';
+            card.id = 'servidor' + servidor.id_servidor;
+
+            card.innerHTML =
+                '<div class="servidor-info">' +
+                '<span>' + nomeServidor(servidor.hostname) + '</span>' +
+
+                '</div>' +
+                '<div class="losango">' +
+                '<canvas id="digital' + servidor.id_servidor + '" role="img" ' +
+                'aria-label="Impressão digital do servidor ' + servidor.hostname + '"></canvas>' +
+                '</div>' +
+                '<div class="motivo" id="motivo' + servidor.id_servidor + '">--</div>';
+
+            document.getElementById('listaServidores').appendChild(card);
+
+            let rotulos = [];
+            for (let i = 0; i < ordemMetricas.length; i++) {
+                rotulos.push(metricas[ordemMetricas[i]].nome);
+            }
+
+            digitais[servidor.id_servidor] = new Chart(document.getElementById('digital' + servidor.id_servidor), {
+
+                type: 'radar',
+
+                data: {
+                    labels: rotulos,
+                    datasets: [
+                        {
+                            label: 'Desvio (|z|)',
+                            data: [0, 0, 0, 0],
+                            zAssinado: [null, null, null, null],
+                            borderColor: cores.normal,
+                            backgroundColor: 'rgba(104, 221, 168, 0.18)',
+                            borderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            pointBackgroundColor: [cores.normal, cores.normal, cores.normal, cores.normal],
+                            pointBorderColor: '#111a2d'
+                        },
+                        {
+                            label: 'Limite de alerta (2σ)',
+                            data: [2, 2, 2, 2],
+                            borderColor: 'rgba(245, 165, 36, 0.55)',
+                            borderDash: [4, 4],
+                            borderWidth: 1,
+                            backgroundColor: 'transparent',
+                            pointRadius: 0,
+                            pointHitRadius: 0
+                        },
+                        {
+                            label: 'Limite de anomalia (3σ)',
+                            data: [3, 3, 3, 3],
+                            borderColor: 'rgba(244, 63, 94, 0.55)',
+                            borderDash: [4, 4],
+                            borderWidth: 1,
+                            backgroundColor: 'transparent',
+                            pointRadius: 0,
+                            pointHitRadius: 0
+                        }
+                    ]
+                },
+
+                options: {
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            backgroundColor: '#0b111e',
+                            borderColor: '#394862',
+                            borderWidth: 1,
+                            padding: 10,
+                            filter: function (item) {
+                                return item.datasetIndex == 0;
+                            },
+
+                            callbacks: {
+                                label: function (c) {
+                                    let z = c.dataset.zAssinado[c.dataIndex];
+                                    return ' z = ' + formatar(z, '') + ' (' + nomesNivel[nivel(z)].toLowerCase() + ')';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 4,
+                            angleLines: {
+                                color: 'rgba(148,163,184,.12)'
+                            },
+                            grid: {
+                                color: 'rgba(148,163,184,.08)'
+                            },
+                            ticks: {
+                                display: false,
+                                stepSize: 1
+                            },
+                            pointLabels: {
+                                color: '#cbd5e1',
+                                font: {
+                                    size: 12,
+                                    weight: 600
+                                }
+                            }
+                        }
+                    },
+
+                    // Clicar perto de um vértice troca o servidor e a métrica do gráfico
+                    onClick: function (evento, elementos, chart) {
+
+                        let pontos = chart.getElementsAtEventForMode(evento, 'nearest', { intersect: false }, false);
+
+                        if (pontos.length > 0) {
+                            servidorAtual = servidor;
+                            atualizarGrafico(ordemMetricas[pontos[0].index]);
+                        }
+
+                    },
+
+                    onHover: function (evento, elementos) {
+                        evento.native.target.style.cursor = 'pointer';
+                    }
+                }
+
+            });
+
+        }
+
+        // Recebe a situação atual (uma linha por servidor + métrica) e redesenha os losangos
+        function desenharDigitais(situacao) {
+
+            for (let s = 0; s < servidores.length; s++) {
+
+                let id = servidores[s].id_servidor;
+                let grafico = digitais[id];
+                let raios = [];
+                let zs = [];
+                let pontos = [];
+                let pior = 0;
+                let maiorDesvio = null;
+
+                for (let i = 0; i < ordemMetricas.length; i++) {
+
+                    let chave = ordemMetricas[i];
+                    let z = null;
+
+                    for (let j = 0; j < situacao.length; j++) {
+                        if (situacao[j].id_servidor == id &&
+                            situacao[j].fk_componente == metricas[chave].componente &&
+                            situacao[j].fk_metrica == metricas[chave].metrica) {
+                            z = situacao[j].z_score == null ? null : Number(situacao[j].z_score);
+                        }
+                    }
+
+                    let n = nivel(z);
+
+                    zs.push(z);
+                    raios.push(z == null ? 0 : Math.min(Math.abs(z), 4));
+                    pontos.push(corNivel(n));
+
+                    if (n > pior) {
+                        pior = n;
+                    }
+
+                    if (z != null && (maiorDesvio == null || Math.abs(z) > Math.abs(maiorDesvio.z))) {
+                        maiorDesvio = { chave: chave, z: z };
+                    }
+
+                }
+
+                let cor = corNivel(pior);
+
+                grafico.data.datasets[0].data = raios;
+                grafico.data.datasets[0].zAssinado = zs;
+                grafico.data.datasets[0].pointBackgroundColor = pontos;
+                grafico.data.datasets[0].borderColor = cor;
+                grafico.data.datasets[0].backgroundColor = cor + '2e';
+                grafico.update();
+
+
+
+                document.getElementById('servidor' + id).className = 'servidor nivel-' + pior;
+
+                let motivo = document.getElementById('motivo' + id);
+                motivo.className = 'motivo motivo-' + pior;
+
+                if (maiorDesvio == null) {
+                    motivo.textContent = 'Aguardando histórico';
+                } else if (pior <= 1) {
+                    motivo.textContent = 'Tudo dentro do normal';
+                } else {
+                    motivo.textContent = explicarZ(maiorDesvio.chave, maiorDesvio.z);
+                }
+
+            }
+
+        }
+
+
+        // Gráfico de linha
+        function criarLinha(nome, valores, cor) {
+
+            return {
+                label: nome,
+                data: valores,
+                borderColor: cor,
+                backgroundColor: cor,
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 2,
+                pointHoverRadius: 4
+            };
+
+        }
+
+        let grafico = new Chart(document.getElementById('graficoBaseline'), {
+
+            type: 'line',
+
+            data: {
+                labels: [],
+                datasets: []
+            },
+
+            options: {
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        backgroundColor: '#0b111e',
+                        borderColor: '#394862',
+                        borderWidth: 1,
+                        padding: 10,
+
+                        displayColors: false,
+                        filter: function (item) {
+                            return item.dataset.label == 'Leitura';
+                        },
+
+                        callbacks: {
+                            label: function (c) {
+                                if (c.parsed.y == null) {
+                                    return null;
+                                }
+                                return ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + unidade;
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        border: {
+                            display: false
+                        },
+                        ticks: {
+                            maxTicksLimit: 8
+                        }
+                    },
+
+                    y: {
+                        min: 0,
+                        border: {
+                            display: false
+                        },
+                        grid: {
+                            color: '#1c2638'
+                        },
+                        ticks: {
+                            callback: function (v) {
+                                return v.toLocaleString('pt-BR') + unidade;
+                            }
+                        }
+                    }
+                }
+            }
+
+        });
+
+        function atualizarBotoes() {
+
+            let botoes = document.querySelectorAll('.periodos button');
+
+            for (let i = 0; i < botoes.length; i++) {
+
+                if (botoes[i].getAttribute('data-p') == metricaAtual) {
+                    botoes[i].setAttribute('aria-pressed', 'true');
+                } else {
+                    botoes[i].setAttribute('aria-pressed', 'false');
+                }
+
+            }
+
+        }
+
+        // Recebe as leituras da série e desenha o gráfico "Desvio do comportamento normal"
+        function desenharSerie(dados) {
+
+            let rotulos = [];
+            let valores = [];
+            let media = [];
+            let superior = [];
+            let inferior = [];
+            let anomalia = [];
+
+            for (let i = 0; i < dados.length; i++) {
+
+                let z = dados[i].z == null ? null : Number(dados[i].z);
+
+                rotulos.push(dados[i].horario);
+                valores.push(Number(dados[i].valor));
+                media.push(Number(dados[i].media));
+                superior.push(Number(dados[i].limiteSuperior));
+                inferior.push(Number(dados[i].limiteInferior));
+                anomalia.push(z != null && z > 3);   // acima de média + 3σ
+
+            }
+
+            // Faixa normal (média ± 2σ)
+            let linhaSuperior = criarLinha('Limite superior (média + 2σ)', superior, 'rgba(104, 221, 168, 0.35)');
+            linhaSuperior.borderWidth = 1;
+            linhaSuperior.borderDash = [4, 4];
+            linhaSuperior.pointRadius = 0;
+            linhaSuperior.tension = 0;
+
+            let linhaInferior = criarLinha('Limite inferior (média − 2σ)', inferior, 'rgba(104, 221, 168, 0.35)');
+            linhaInferior.borderWidth = 1;
+            linhaInferior.borderDash = [4, 4];
+            linhaInferior.pointRadius = 0;
+            linhaInferior.tension = 0;
+            linhaInferior.fill = '-1';
+            linhaInferior.backgroundColor = 'rgba(104, 221, 168, 0.08)';
+
+            // Média histórica
+            let linhaMedia = criarLinha('Média histórica', media, cores.media);
+            linhaMedia.borderWidth = 1.2;
+            linhaMedia.pointRadius = 0;
+            linhaMedia.tension = 0;
+
+            // Leituras: linha verde; pontos e trechos vermelhos onde passa de 3σ
+            let corPontos = [];
+            let tamanhoPontos = [];
+
+            for (let i = 0; i < anomalia.length; i++) {
+                corPontos.push(anomalia[i] ? cores.anomalia : cores.normal);
+                tamanhoPontos.push(anomalia[i] ? 3.5 : 0);
+            }
+
+            let linhaValor = criarLinha('Leitura', valores, cores.normal);
+            linhaValor.borderWidth = 1.6;
+            linhaValor.tension = 0;
+            linhaValor.pointRadius = tamanhoPontos;
+            linhaValor.pointBackgroundColor = corPontos;
+            linhaValor.pointBorderWidth = 0;
+            linhaValor.segment = {
+                borderColor: function (ctx) {
+                    return anomalia[ctx.p0DataIndex] && anomalia[ctx.p1DataIndex] ? cores.anomalia : undefined;
+                },
+                borderWidth: function (ctx) {
+                    return anomalia[ctx.p0DataIndex] && anomalia[ctx.p1DataIndex] ? 2 : undefined;
+                }
+            };
+
+            let maximo = 0;
+            for (let i = 0; i < valores.length; i++) {
+                maximo = Math.max(maximo, valores[i], superior[i]);
+            }
+
+            if (unidade == '%') {
+                grafico.options.scales.y.max = Math.max(80, Math.min(100, Math.ceil(maximo / 10) * 10));
+                grafico.options.scales.y.ticks.stepSize = 10;
+            } else {
+                grafico.options.scales.y.max = undefined;
+                grafico.options.scales.y.ticks.stepSize = undefined;
+            }
+
+            grafico.data.labels = rotulos;
+            grafico.data.datasets = [linhaSuperior, linhaInferior, linhaMedia, linhaValor];
+            grafico.update();
+
+            // Resumo
+            let resumo = document.getElementById('subtituloGrafico');
+            let ultimo = dados.length > 0 ? dados[dados.length - 1] : null;
+
+            if (ultimo == null) {
+                resumo.textContent = 'Sem leituras nos últimos 15 minutos.';
+                return;
+            }
+
+            let z = ultimo.z == null ? null : Number(ultimo.z);
+            let textoZ = z == null ? '--' : (z >= 0 ? '+' : '') + formatar(z, 'σ');
+
+            resumo.innerHTML =
+                'Agora: <b>' + formatar(ultimo.valor, unidade) + '</b> · ' +
+                'Normal: <b>' + formatar(ultimo.media, unidade) + '</b> · ' +
+                'Desvio: <b class="' + (z != null && z > 3 ? 'desvio-anomalia' : '') + '">' + textoZ + '</b>';
+
+        }
+
+        function atualizarGrafico(metrica) {
+
+            metricaAtual = metrica;
+            unidade = metricas[metrica].unidade;
+
+            if (servidorAtual == null) {
+                return;
+            }
+
+            document.getElementById('servidorGrafico').value = servidorAtual.id_servidor;
+            document.getElementById('tituloGrafico').textContent = metricas[metrica].titulo;
+
+            atualizarBotoes();
+
+            if (modoDemo) {
+                desenharSerie(demoSerie(servidorAtual.id_servidor, metrica));
+                return;
+            }
+
+            let m = metricas[metrica];
+
+            fetch(`/dashboardLara/serie/${servidorAtual.id_servidor}/${m.componente}/${m.metrica}?minutos=15`)
+                .then(function (resposta) {
+
+                    if (resposta.status == 200) {
+                        return resposta.json();
+                    }
+
+                    return [];
+
+                })
+                .then(function (dados) {
+
+                    if (metrica != metricaAtual) {
+                        return;
+                    }
+
+                    desenharSerie(dados);
+
+                })
+                .catch(function (erro) {
+                    console.log('Erro ao buscar a série: ', erro);
+                });
+
+        }
+
+
+        // fetch
+        function mostrarKPIs(dados) {
+
+            document.getElementById('kpiAnomaliaAgora').textContent = dados.emAnomalia + ' de ' + dados.total;
+            document.getElementById('kpiAnomaliasHoje').textContent = formatar(dados.anomaliasHoje, '');
+
+            let kpi = document.getElementById('kpiAnomaliaAgora').parentElement;
+
+            if (dados.emAnomalia > 0) {
+                kpi.classList.add('kpi-anomalia');
+            } else {
+                kpi.classList.remove('kpi-anomalia');
+            }
+
+        }
+
+        function marcarAtualizacao() {
+
+            let agora = new Date();
+            document.getElementById('ultimaAtualizacao').textContent =
+                agora.toLocaleTimeString('pt-BR') + ' (BRT)';
+
+        }
+
+        function buscarSituacao() {
+
+            if (modoDemo) {
+                let situacao = demoSituacao();
+                desenharDigitais(situacao);
+                mostrarKPIs(demoKPIs(situacao));
+                marcarAtualizacao();
+                return;
+            }
+
+            fetch('/dashboardLara/situacao')
+                .then(function (resposta) {
+
+                    if (resposta.status == 200) {
+                        return resposta.json();
+                    }
+
+                    return [];
+
+                })
+                .then(function (situacao) {
+                    desenharDigitais(situacao);
+                    marcarAtualizacao();
+                })
+                .catch(function (erro) {
+                    console.log('Erro ao buscar a situação atual: ', erro);
+                });
+
+            fetch('/dashboardLara/kpis')
+                .then(function (resposta) {
+
+                    if (resposta.status == 200) {
+                        return resposta.json();
+                    }
+
+                    return null;
+
+                })
+                .then(function (dados) {
+
+                    if (dados != null) {
+                        mostrarKPIs(dados);
+                    }
+
+                })
+                .catch(function (erro) {
+                    console.log('Erro ao buscar os KPIs: ', erro);
+                });
+
+        }
+
+        function buscarServidores() {
+
+            if (modoDemo) {
+                iniciar([
+                    { id_servidor: 1, hostname: 'matching-engine-01' },
+                    { id_servidor: 2, hostname: 'market-data-01' }
+                ]);
+                return;
+            }
+
+            fetch('/dashboardLara/servidores')
+                .then(function (resposta) {
+
+                    if (resposta.status == 200) {
+                        return resposta.json();
+                    }
+
+                    return [];
+
+                })
+                .then(function (dados) {
+                    iniciar(dados);
+                })
+                .catch(function (erro) {
+                    console.log('Erro ao buscar os servidores: ', erro);
+                });
+
+        }
+
+        function iniciar(lista) {
+
+            servidores = lista;
+
+            let select = document.getElementById('servidorGrafico');
+
+            for (let i = 0; i < servidores.length; i++) {
+                criarCardServidor(servidores[i]);
+                select.innerHTML += '<option value="' + servidores[i].id_servidor + '">' + servidores[i].hostname + '</option>';
+            }
+
+            select.addEventListener('change', function () {
+                for (let i = 0; i < servidores.length; i++) {
+                    if (servidores[i].id_servidor == select.value) {
+                        servidorAtual = servidores[i];
+                    }
+                }
+                atualizarGrafico(metricaAtual);
+            });
+
+            if (servidores.length > 0) {
+                servidorAtual = servidores[0];
+            }
+
+            buscarSituacao();
+            atualizarGrafico('cpu');
+
+            setInterval(buscarSituacao, 5000);
+
+            setInterval(function () {
+                atualizarGrafico(metricaAtual);
+            }, modoDemo ? 5000 : 30000);
+
+        }
+
+
+
+        // Ação dos botões
+
+        let botoes = document.querySelectorAll('.periodos button');
+
+        for (let i = 0; i < botoes.length; i++) {
+
+            botoes[i].addEventListener('click', function () {
+                atualizarGrafico(botoes[i].getAttribute('data-p'));
+            });
+
+        }
+
+        let exigirLogin = true;
+
+
+        if (exigirLogin && idUsuario == undefined && !modoDemo) {
+
+            window.location = '../login.html';
+
+        } else {
+
+            buscarServidores();
+
+        }
+
+    </script>
+
+</body>
+
+</html>
