@@ -35,7 +35,7 @@ var excluirComponenteRouter = require("./src/routes/excluirComponente");
 var jiraRouter = require("./src/routes/jira");
 var dashboardPreditivaRouter = require("./src/routes/dashboardPreditiva");
 var { iniciarMonitorPreditivo } = require("./src/services/monitorPreditivoWorker");
-
+var dashboardLaraRouter = require("./src/routes/dashboardLara");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -62,7 +62,7 @@ app.use("/excluirUsuario", excluirUsuarioRouter);
 app.use("/excluirComponente", excluirComponenteRouter);
 app.use("/api/jira", jiraRouter);
 app.use("/dashboardPreditiva", dashboardPreditivaRouter);
-
+app.use("/dashboardLara", dashboardLaraRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`
