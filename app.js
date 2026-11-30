@@ -33,6 +33,8 @@ var excluirServidorRouter = require("./src/routes/excluirServidor");
 var excluirUsuarioRouter = require("./src/routes/excluirUsuario");
 var excluirComponenteRouter = require("./src/routes/excluirComponente");
 var jiraRouter = require("./src/routes/jira");
+var dashboardPreditivaRouter = require("./src/routes/dashboardPreditiva");
+var { iniciarMonitorPreditivo } = require("./src/services/monitorPreditivoWorker");
 
 
 app.use(express.json());
@@ -59,6 +61,7 @@ app.use("/excluirServidor", excluirServidorRouter);
 app.use("/excluirUsuario", excluirUsuarioRouter);
 app.use("/excluirComponente", excluirComponenteRouter);
 app.use("/api/jira", jiraRouter);
+app.use("/dashboardPreditiva", dashboardPreditivaRouter);
 
 
 app.listen(PORTA_APP, function () {
@@ -76,4 +79,5 @@ app.listen(PORTA_APP, function () {
     \tSe .:desenvolvimento:. você está se conectando ao banco local. \n
     \tSe .:producao:. você está se conectando ao banco remoto. \n\n
     \t\tPara alterar o ambiente, comente ou descomente as linhas 1 ou 2 no arquivo 'app.js'\n\n`);
+    iniciarMonitorPreditivo();
 });
