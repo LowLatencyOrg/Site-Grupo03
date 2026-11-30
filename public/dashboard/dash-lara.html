@@ -33,7 +33,7 @@
                 <a href="dash-kajio.html" class="botao-nav">Diagnóstico</a>
                 <a href="dashboard-preditiva.html" class="botao-nav">Sistema preditivo</a>
                 <a href="dash-marcela.html" class="botao-nav">Disponibilidade de Servidores</a>
-                <a href="dash-lara.html" class="botao-nav">dash lara</a>
+                <a href="dash-lara.html" class="botao-nav">Detecção de Anomalias</a>
                 <a href="" class="botao-nav">dash jonas</a>
             </nav>
 
@@ -100,6 +100,7 @@
                         <div class="linha-controles">
                             <span class="rotulo">Servidor</span>
                             <select id="servidorGrafico"></select>
+            
                         </div>
                         <div class="periodos" role="group" aria-label="Métrica">
                             <button data-p="cpu" aria-pressed="true">CPU</button>
@@ -719,11 +720,14 @@
 
         }
 
+        // CORRIGIDO: o elemento "ultimaAtualizacao" saiu do HTML; sem esse if dava erro a cada 5 s
         function marcarAtualizacao() {
 
-            let agora = new Date();
-            document.getElementById('ultimaAtualizacao').textContent =
-                agora.toLocaleTimeString('pt-BR') + ' (BRT)';
+            let campo = document.getElementById('ultimaAtualizacao');
+
+            if (campo != null) {
+                campo.textContent = new Date().toLocaleTimeString('pt-BR') + ' (BRT)';
+            }
 
         }
 
@@ -842,8 +846,7 @@
 
         }
 
-
-
+       
         // Ação dos botões
 
         let botoes = document.querySelectorAll('.periodos button');
