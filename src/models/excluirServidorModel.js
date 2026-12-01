@@ -49,9 +49,26 @@ function excluirServidor(idServidor, idEmpresa) {
                     throw erro;
                 }
 
-    
                 return consultar(`
                     DELETE FROM leitura
+                    WHERE fk_servidor = ${Number(idServidor)};
+                `);
+
+            })
+            .then(function () {
+
+                // NOVO: Excluir ranking de processos
+                return consultar(`
+                    DELETE FROM ranking_processos
+                    WHERE fk_servidor = ${Number(idServidor)};
+                `);
+
+            })
+            .then(function () {
+
+                // NOVO: Excluir histórico de disponibilidade
+                return consultar(`
+                    DELETE FROM historico_disponibilidade
                     WHERE fk_servidor = ${Number(idServidor)};
                 `);
 

@@ -9,6 +9,9 @@ async function cadastrar(idServidor, idComponente, idEmpresa, idMetrica, valorLi
     const query3 = `INSERT IGNORE INTO componente_metrica VALUES (${idComponente}, ${idMetrica});`
     const query4 = `INSERT INTO limite (fk_servidor, fk_componente, fk_metrica, fk_alerta, valor) VALUES (${idServidor}, ${idComponente}, ${idMetrica}, 2, ${valorLimite1})`
     const query5 = `INSERT INTO limite (fk_servidor, fk_componente, fk_metrica, fk_alerta, valor) VALUES (${idServidor}, ${idComponente}, ${idMetrica}, 3, ${valorLimite2})` 
+    const query6 = `INSERT INTO servidor_componente_metrica (fk_servidor, fk_componente, fk_metrica, ativo) VALUES (${idServidor}, ${idComponente}, ${idMetrica}, TRUE)
+    ON DUPLICATE KEY UPDATE ativo = TRUE;
+`;
 
     console.log("Executando querys: \n" + query1 +"\n" + query2 +"\n" + query3 +"\n" + query4 +"\n" + query5)
 
@@ -25,7 +28,7 @@ async function cadastrar(idServidor, idComponente, idEmpresa, idMetrica, valorLi
             database.executar(query4),
             database.executar(query5)
         ]);
-
+        await database.executar(query6);
         return resultadosLimites; 
     } 
     catch(erro){
