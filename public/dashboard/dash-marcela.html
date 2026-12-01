@@ -57,94 +57,145 @@
         </div>
 
     </section>
+    
 
-    <section class="marcela-status">
+<div class="marcela-indicadores">
 
-        <div class="status-info">
-            <span class="status-legenda">STATUS ATUAL DO SERVIDOR</span>
 
-            <div class="status-indicador">
-                <span id="statusIcone" class="status-icone">●</span>
-                <h2 id="statusServidor">Carregando...</h2>
-            </div>
-
-            <p>Condição atual do servidor monitorado</p>
+    <article class="indicador-card" id="statusIndicador">
+        <div class="indicador-topo">
+            <span>STATUS ATUAL</span>
+            <span id="statusIcone" class="status-icone">●</span>
         </div>
 
-        <div class="disponibilidade-info">
-            <span class="status-legenda">DISPONIBILIDADE NAS ÚLTIMAS 24 HORAS</span>
+        <strong id="statusServidor">Carregando...</strong>
+        <p>Condição atual do servidor</p>
+    </article>
 
-            <strong id="percentualDisponibilidade">--%</strong>
+    <article class="indicador-card">
+        <div class="indicador-topo">
+            <span>DISPONIBILIDADE (24H)</span>
+        </div>
 
-            <div class="barra-disponibilidade">
-                <div id="barraDisponibilidade"></div>
+        <strong id="percentualDisponibilidade">--%</strong>
+
+        <div class="barra-disponibilidade">
+            <div id="barraDisponibilidade"></div>
+        </div>
+    </article>
+
+
+    <article class="indicador-card">
+        <div class="indicador-topo">
+            <span>QUEDAS REGISTRADAS</span>
+            <span class="indicador-icone">!</span>
+        </div>
+
+        <strong id="quantidadeQuedas">--</strong>
+        <p>Ocorrências registradas</p>
+    </article>
+
+    <article class="indicador-card">
+        <div class="indicador-topo">
+            <span>TEMPO INDISPONÍVEL</span>
+            <span class="indicador-icone">◷</span>
+        </div>
+
+        <strong id="tempoIndisponivel">--</strong>
+        <p>Tempo acumulado de indisponibilidade</p>
+    </article>
+
+</div>
+
+<section class="marcela-graficos">
+
+    <article class="grafico-card">
+        <div class="grafico-topo">
+            <div>
+                <h2>Comparação Semanal de Disponibilidade</h2>
+                <p>Semana atual x semana anterior</p>
             </div>
         </div>
 
-    </section>
+        <div class="grafico-container">
+            <canvas id="graficoComparacaoSemanal"></canvas>
+        </div>
+    </article>
 
-    <section class="marcela-indicadores">
-
-        <article class="indicador-card">
-            <div class="indicador-topo">
-                <span>QUEDAS REGISTRADAS</span>
-                <span class="indicador-icone">!</span>
+    <article class="grafico-card">
+        <div class="grafico-topo">
+            <div>
+                <h2>Duração de cada queda</h2>
+                <p>Ocorrências nas últimas 24 horas</p>
             </div>
+        </div>
 
-            <strong id="quantidadeQuedas">--</strong>
-            <p>Ocorrências registradas</p>
-        </article>
+        <div class="grafico-container">
+            <canvas id="graficoDuracaoQuedas"></canvas>
+        </div>
+    </article>
 
-        <article class="indicador-card">
-            <div class="indicador-topo">
-                <span>TEMPO INDISPONÍVEL</span>
-                <span class="indicador-icone">◷</span>
+    <article class="grafico-card">
+        <div class="grafico-topo">
+            <div>
+                <h2>Tempo disponível x indisponível</h2>
+                <p>Distribuição das últimas 24 horas</p>
             </div>
+        </div>
 
-            <strong id="tempoIndisponivel">--</strong>
-            <p>Tempo acumulado de indisponibilidade</p>
-        </article>
+        <div class="grafico-container grafico-rosca-container">
+            <canvas id="graficoTempoDisponibilidade"></canvas>
+        </div>
+    </article>
 
-    </section>
-
+</section>
 </main>
 
 
 <script>
 
-let idUsuario = sessionStorage.ID_USUARIO;
+
+console.log("TESTE 1: JavaScript começou!");
+
+let idUsuario;
+
+try {
+    idUsuario = sessionStorage.getItem("ID_USUARIO");
+    console.log("TESTE 2: ID do usuário:", idUsuario);
+} catch (erro) {
+    console.log("ERRO AO ACESSAR SESSION STORAGE:", erro);
+}
 
 let servidores = [];
-
 let selectServidor = document.getElementById("selectServidor");
-
 let statusServidor = document.getElementById("statusServidor");
 let statusIcone = document.getElementById("statusIcone");
-let statusIndicador = document.querySelector(".status-indicador");
-
+let statusIndicador = document.getElementById("statusIndicador");
 let percentualDisponibilidade = document.getElementById("percentualDisponibilidade");
 let barraDisponibilidade = document.getElementById("barraDisponibilidade");
-
 let quantidadeQuedas = document.getElementById("quantidadeQuedas");
 let tempoIndisponivel = document.getElementById("tempoIndisponivel");
-
 let ultimaAtualizacao = document.getElementById("ultimaAtualizacao");
 
+async function buscarServidores() {
 
-function buscarServidores() {
+    console.log("Entrei na função buscarServidores!");
 
-    fetch(`/dashboardDisponibilidade/kpis/${idUsuario}`)
-        .then(function (resposta) {
+    try {
 
-            if (!resposta.ok) {
-                throw new Error("Erro ao buscar os servidores!");
-            }
+        let resposta = await fetch(
+            `/dashboardDisponibilidade/kpis/${idUsuario}`
+        );
 
-            return resposta.json();
-        })
-        .then(function (dados) {
+        console.log("Status da requisição:", resposta.status);
 
-            servidores = dados;
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar servidores.");
+        }
+
+        servidores = await resposta.json();
+
+        if (selectServidor.options.length === 1 && selectServidor.options[0].value === "") {
 
             selectServidor.innerHTML = "";
 
@@ -156,20 +207,58 @@ function buscarServidores() {
                 opcao.textContent = servidor.hostname;
 
                 selectServidor.appendChild(opcao);
-
             });
 
-            if (servidores.length > 0) {
-                atualizarDashboard(servidores[0]);
-            }
+            let servidorSalvo = sessionStorage.getItem("servidorSelecionado");
 
-        })
-        .catch(function (erro) {
-            console.log("Erro:", erro);
-            selectServidor.innerHTML =
-                '<option value="">Erro ao carregar servidores</option>';
-        });
+            let existeServidor = servidores.some(function (servidor) {
+                return servidor.id_servidor == servidorSalvo;
+            });
+
+            if (existeServidor) {
+                selectServidor.value = servidorSalvo;
+            } else if (servidores.length > 0) {
+                selectServidor.value = servidores[0].id_servidor;
+            }
+        }
+
+        sessionStorage.setItem(
+            "servidorSelecionado",
+            selectServidor.value
+        );
+
+        if (!graficoInicializado && selectServidor.value !== "") {
+            buscarComparacaoSemanal(selectServidor.value);
+            graficoInicializado = true;
+        }
+        if (!graficoDuracaoQuedasInicializado && selectServidor.value !== "") {
+            buscarGraficoDuracao(selectServidor.value);
+            graficoDuracaoQuedasInicializado = true;
+        }
+        if (!graficoTempoInicializado && selectServidor.value !== "") {
+            buscarGraficoTempo(selectServidor.value);
+            graficoTempoInicializado = true;
+        }
+
+        atualizarServidorSelecionado();
+
+    } catch (erro) {
+
+        console.log("Erro ao atualizar dashboard:", erro);
+
+    }
 }
+
+function atualizarServidorSelecionado() {
+    let servidorSelecionado = servidores.find(function(servidor) {
+        return servidor.id_servidor == selectServidor.value;
+    });
+
+    if (servidorSelecionado) {
+        atualizarDashboard(servidorSelecionado);
+    }
+}
+
 
 function atualizarDashboard(servidor) {
 
@@ -180,6 +269,8 @@ function atualizarDashboard(servidor) {
         : "Disponível";
 
     statusIcone.textContent = "●";
+
+    console.log("Status indicador:", statusIndicador);
 
     statusIndicador.classList.toggle("indisponivel", indisponivel);
 
@@ -193,36 +284,394 @@ function atualizarDashboard(servidor) {
 
     quantidadeQuedas.textContent = servidor.quantidade_quedas;
 
-
     tempoIndisponivel.textContent =
         servidor.tempo_total_indisponivel || "00:00:00";
 
-
     ultimaAtualizacao.textContent =
         new Date().toLocaleTimeString("pt-BR");
-
 }
 
-selectServidor.addEventListener("change", function () {
+selectServidor.addEventListener("change", function() {
+    sessionStorage.setItem("servidorSelecionado", selectServidor.value);
 
-    let servidorSelecionado = servidores.find(function (servidor) {
-        return servidor.id_servidor == selectServidor.value;
-    });
+    atualizarServidorSelecionado();
 
-    if (servidorSelecionado) {
-        atualizarDashboard(servidorSelecionado);
-    }
-
+    buscarComparacaoSemanal(selectServidor.value);
+    buscarGraficoDuracao(selectServidor.value);
+    buscarGraficoTempo(selectServidor.value);
 });
+
+console.log("JavaScript do dashboard carregado!");
+console.log("ID do usuário:", idUsuario);
 
 if (!idUsuario) {
 
     console.log("Usuário não identificado!");
 
-} else {
+}else {
+    console.log("Iniciando busca dos servidores...");
 
     buscarServidores();
 
+    setInterval(function() {
+        console.log("Atualizando KPIs...");
+        buscarServidores();
+    }, 5000);
+
+    setInterval(function() {
+        console.log("Atualizando gráfico semanal...");
+        buscarComparacaoSemanal(selectServidor.value);
+        buscarGraficoDuracao(selectServidor.value);
+        buscarGraficoTempo(selectServidor.value);
+    }, 300000);
+}
+
+var graficoComparacaoSemanal = null;
+var graficoInicializado = false;
+var graficoDuracaoQuedas = null;
+var graficoDuracaoQuedasInicializado = false;
+var graficoTempoDisponibilidade = null;
+var graficoTempoInicializado = false;
+
+async function buscarComparacaoSemanal(idServidor) {
+    try {
+        var resposta = await fetch(
+            `/dashboardDisponibilidade/comparacao-semanal/${idUsuario}/${idServidor}`
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar comparação semanal.");
+        }
+
+        var dados = await resposta.json();
+
+        var canvas = document.getElementById(
+            "graficoComparacaoSemanal"
+        );
+
+        if (graficoComparacaoSemanal) {
+            graficoComparacaoSemanal.destroy();
+        }
+
+        graficoComparacaoSemanal = new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: dados.labels,
+
+                datasets: [
+                    {
+                        label: "Semana atual",
+                        data: dados.semanaAtual,
+                        backgroundColor: "#68dda8",
+                        borderRadius: 5
+                    },
+                    {
+                        label: "Semana anterior",
+                        data: dados.semanaAnterior,
+                        backgroundColor: "#829bc2",
+                        borderRadius: 5
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#f1f5f9",
+                            font: {
+                                family: "Inter"
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return context.dataset.label +
+                                    ": " +
+                                    context.parsed.y.toFixed(2) +
+                                    "%";
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#94a3b8"
+                        },
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        min: 0,
+                        max: 100,
+
+                        ticks: {
+                            color: "#94a3b8",
+                            callback: function (valor) {
+                                return valor + "%";
+                            }
+                        },
+
+                        grid: {
+                            color: "#1e293b"
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (erro) {
+        console.log("Erro ao atualizar gráfico semanal:", erro);
+    }
+}
+
+
+async function buscarGraficoDuracao(idServidor) {
+    try {
+        var resposta = await fetch(
+            `/dashboardDisponibilidade/duracao-quedas/${idUsuario}/${idServidor}`
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar duração das quedas.");
+        }
+
+        var dados = await resposta.json();
+
+        var canvas = document.getElementById(
+            "graficoDuracaoQuedas"
+        );
+
+        if (graficoDuracaoQuedas) {
+            graficoDuracaoQuedas.data.labels = dados.horarios;
+            graficoDuracaoQuedas.data.datasets[0].data = dados.duracoes;
+
+            graficoDuracaoQuedas.update();
+            return;
+        }
+
+        graficoDuracaoQuedas = new Chart(canvas, {
+            type: "line",
+
+            data: {
+                labels: dados.horarios,
+
+                datasets: [
+                    {
+                        label: "Duração da queda",
+                        data: dados.duracoes,
+
+                        borderColor: "#eab308",
+                        backgroundColor: "rgba(234, 179, 8, 0.15)",
+
+                        pointBackgroundColor: "#eab308",
+                        pointBorderColor: "#f1f5f9",
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+
+                        borderWidth: 2,
+                        tension: 0.25,
+                        fill: true
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#f1f5f9",
+                            font: {
+                                family: "Inter"
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return "Duração: " +
+                                    context.parsed.y +
+                                    " segundos";
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Horário da queda",
+                            color: "#94a3b8"
+                        },
+
+                        ticks: {
+                            color: "#94a3b8"
+                        },
+
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Duração (segundos)",
+                            color: "#94a3b8"
+                        },
+
+                        ticks: {
+                            color: "#94a3b8"
+                        },
+
+                        grid: {
+                            color: "#1e293b"
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (erro) {
+        console.log("Erro ao atualizar gráfico de duração:", erro);
+    }
+}
+
+
+function formatarDuracao(segundos) {
+    var horas = Math.floor(segundos / 3600);
+    var minutos = Math.floor((segundos % 3600) / 60);
+    var segundosRestantes = Math.floor(segundos % 60);
+
+    return horas + "h " +
+        minutos + "min " +
+        segundosRestantes + "s";
+}
+
+async function buscarGraficoTempo(idServidor) {
+    try {
+        var resposta = await fetch(
+            `/dashboardDisponibilidade/tempo-disponibilidade/${idUsuario}/${idServidor}`
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar tempo de disponibilidade.");
+        }
+
+        var dados = await resposta.json();
+
+        var valores = [
+            dados.disponivel_segundos,
+            dados.indisponivel_segundos
+        ];
+
+        if (graficoTempoDisponibilidade) {
+            graficoTempoDisponibilidade.data.datasets[0].data = valores;
+            graficoTempoDisponibilidade.update();
+            return;
+        }
+
+        var canvas = document.getElementById(
+            "graficoTempoDisponibilidade"
+        );
+
+        graficoTempoDisponibilidade = new Chart(canvas, {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Disponível",
+                    "Indisponível"
+                ],
+
+                datasets: [
+                    {
+                        data: valores,
+
+                        backgroundColor: [
+                            "#68dda8",
+                            "#dc2626"
+                        ],
+
+                        borderColor: "#111a2d",
+                        borderWidth: 4,
+                        hoverOffset: 8
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                cutout: "68%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+
+                        labels: {
+                            color: "#f1f5f9",
+                            padding: 20,
+
+                            font: {
+                                family: "Inter"
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                            var segundos = context.parsed;
+                            var valoresAtuais = context.chart.data.datasets[0].data;
+
+                            var total = valoresAtuais.reduce(function(total, valor) {
+                                return total + valor;
+                            }, 0);
+
+                            var percentual = total > 0
+                                ? (segundos / total) * 100
+                                : 0;
+
+                            return context.label +
+                                ": " +
+                                formatarDuracao(segundos) +
+                                " (" +
+                                percentual.toFixed(2) +
+                                "%)";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (erro) {
+        console.log("Erro ao atualizar gráfico de tempo:", erro);
+    }
 }
 
 </script>

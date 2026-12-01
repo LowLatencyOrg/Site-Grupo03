@@ -1,13 +1,12 @@
 .dashboard-marcela {
     width: 100%;
-    max-width: 1300px;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: 32px 25px 48px;
+    padding: 18px 25px 24px;
 
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    align-items: stretch;
+    gap: 16px;
 }
 
 .marcela-topo {
@@ -16,7 +15,7 @@
     align-items: flex-end;
     gap: 20px;
     flex-wrap: wrap;
-    padding-bottom: 8px;
+    padding-bottom: 0;
 }
 
 .marcela-controle-servidor {
@@ -45,6 +44,16 @@
 
 #selectServidor:focus {
     border-color: var(--destaque);
+}
+
+.marcela-conteudo {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+
+    align-items: stretch;
 }
 
 .marcela-identificacao {
@@ -151,41 +160,41 @@
 
 .marcela-indicadores {
     width: 100%;
+
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
 }
 
 .indicador-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    justify-content: center;
+    gap: 9px;
 
-    padding: 24px;
+    min-width: 0;
+    min-height: 115px;
+    padding: 16px;
 
     background: var(--card);
     border: 1px solid var(--borda);
     border-radius: var(--raio);
-
-    transition: border-color 0.2s ease,
-                background 0.2s ease;
 }
 
-.indicador-card:hover {
-    background: var(--card-hover);
-    border-color: var(--borda-forte);
+.indicador-card strong {
+    font-size: 30px;
 }
 
 .indicador-topo {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
 
     color: var(--texto-secundario);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.5px;
 }
 
 .indicador-icone {
@@ -219,6 +228,50 @@
 .status-indicador.indisponivel .status-icone,
 .status-indicador.indisponivel h2 {
     color: var(--critico);
+}
+
+.marcela-graficos {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+
+    margin-top: 0;
+    align-items: stretch;
+}
+
+.grafico-card {
+    min-width: 0;
+    padding: 16px;
+
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+.grafico-topo {
+    margin-bottom: 12px;
+}
+
+.grafico-topo h2 {
+    font-size: 18px;
+}
+
+.grafico-topo p {
+    font-size: 11px;
+}
+
+.grafico-container {
+    position: relative;
+    width: 100%;
+    height: 220px;
+}
+
+.grafico-rosca-container {
+    max-width: none;
+    height: 220px;
+    margin: 0 auto;
 }
 
 @media (max-width: 768px) {
