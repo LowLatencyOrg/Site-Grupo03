@@ -1,0 +1,452 @@
+/* ==========================================================
+   LowLatency | Dashboard Jonas (Monitoramento de Gateway)
+   Layout 100vh sem scroll em desktop
+   ========================================================== */
+
+.botao-nav.ativo {
+    color: var(--destaque);
+    border-color: var(--destaque);
+    background: rgba(104, 221, 168, 0.08);
+}
+
+html,
+body.tela {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-jonas {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 14px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+}
+
+/* ==========================================================
+   Cabeçalho da Página e Controles
+   ========================================================== */
+
+.jonas-topo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.jonas-titulo-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.jonas-eyebrow {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--destaque);
+}
+
+.jonas-titulo-grupo h1 {
+    font-family: var(--fonte-titulo);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.4px;
+    color: var(--texto);
+}
+
+.jonas-titulo-grupo p {
+    font-size: 12.5px;
+    color: var(--texto-secundario);
+}
+
+.jonas-controles {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.controle-campo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.controle-campo label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--texto-secundario);
+    white-space: nowrap;
+}
+
+.controle-campo select {
+    min-width: 210px;
+    height: 34px;
+    padding: 0 10px;
+    background: var(--card);
+    color: var(--texto);
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font-family: var(--fonte-corpo);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.controle-campo select:hover,
+.controle-campo select:focus {
+    border-color: var(--destaque);
+    outline: none;
+}
+
+.jonas-meta-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: var(--texto-secundario);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.pulso-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(104, 221, 168, 0.18);
+}
+
+.badge-modo {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: rgba(130, 155, 194, 0.14);
+    color: var(--azul-claro);
+    border: 1px solid rgba(130, 155, 194, 0.28);
+}
+
+/* ==========================================================
+   Cards de KPI (4 colunas compactas)
+   ========================================================== */
+
+.jonas-kpis {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.jonas-kpi-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.2s ease;
+}
+
+.jonas-kpi-card:hover {
+    border-color: var(--borda-forte);
+}
+
+.kpi-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.kpi-rotulo {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--texto-secundario);
+}
+
+.kpi-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.kpi-pill.normal {
+    color: var(--ok);
+    background: rgba(104, 221, 168, 0.12);
+}
+
+.kpi-pill.alerta {
+    color: var(--alerta);
+    background: rgba(234, 179, 8, 0.14);
+}
+
+.kpi-pill.critico {
+    color: #f87171;
+    background: rgba(220, 38, 38, 0.16);
+}
+
+.kpi-valor {
+    font-family: var(--fonte-titulo);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--texto-secundario);
+}
+
+.barra-progresso {
+    width: 100%;
+    height: 5px;
+    margin-top: 4px;
+    background: rgba(148, 163, 184, 0.14);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.barra-progresso-preenchimento {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--destaque);
+    transition: width 0.35s ease, background-color 0.35s ease;
+}
+
+/* ==========================================================
+   Grid Principal (ocupa exatamente o restante da altura)
+   ========================================================== */
+
+.jonas-grid-principal {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 12px;
+}
+
+.jonas-coluna-direita {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.jonas-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.jonas-card.flex-1 {
+    flex: 1;
+}
+
+.jonas-card.card-slippage {
+    flex: 1.05;
+}
+
+.jonas-card.card-tabela {
+    flex: 0.95;
+}
+
+.card-cabecalho {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.card-cabecalho h2 {
+    font-family: var(--fonte-titulo);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--texto);
+    line-height: 1.1;
+}
+
+.card-cabecalho p {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--texto-secundario);
+}
+
+.filtro-grupo {
+    display: inline-flex;
+    background: rgba(9, 13, 22, 0.65);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.filtro-btn {
+    background: transparent;
+    border: none;
+    color: var(--texto-secundario);
+    font-family: var(--fonte-corpo);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.filtro-btn:hover {
+    color: var(--texto);
+}
+
+.filtro-btn[aria-pressed="true"] {
+    background: var(--primaria);
+    color: var(--destaque);
+}
+
+.grafico-area {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    width: 100%;
+}
+
+.resumo-metricas {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--borda);
+}
+
+.resumo-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.resumo-item span {
+    font-size: 10.5px;
+    color: var(--texto-secundario);
+}
+
+.resumo-item strong {
+    font-family: var(--fonte-titulo);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--texto);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================
+   Tabela Compacta de Leituras Recentes
+   ========================================================== */
+
+.tabela-wrapper {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.jonas-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.jonas-tabela th {
+    text-align: left;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--texto-secundario);
+    border-bottom: 1px solid var(--borda-forte);
+}
+
+.jonas-tabela td {
+    padding: 6px 8px;
+    color: var(--texto);
+    border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+    white-space: nowrap;
+}
+
+.jonas-tabela tbody tr:hover {
+    background: var(--card-hover);
+}
+
+.jonas-tabela tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ==========================================================
+   Responsividade (telas muito pequenas)
+   ========================================================== */
+
+@media (max-width: 960px) {
+    html,
+    body.tela {
+        height: auto;
+        overflow-y: auto;
+    }
+
+    .dashboard-jonas {
+        overflow: visible;
+    }
+
+    .jonas-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .jonas-grid-principal {
+        grid-template-columns: 1fr;
+    }
+
+    .grafico-area {
+        height: 240px;
+    }
+}
