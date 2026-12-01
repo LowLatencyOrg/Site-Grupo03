@@ -37,7 +37,7 @@ var dashboardPreditivaRouter = require("./src/routes/dashboardPreditiva");
 var { iniciarMonitorPreditivo } = require("./src/services/monitorPreditivoWorker");
 var dashboardLaraRouter = require("./src/routes/dashboardLara");
 var dashboardDisponibilidadeRouter = require("./src/routes/dashboardDisponibilidade");
-
+var dashboardJonasRouter = require("./src/routes/dashboardJonas");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -66,6 +66,7 @@ app.use("/api/jira", jiraRouter);
 app.use("/dashboardPreditiva", dashboardPreditivaRouter);
 app.use("/dashboardLara", dashboardLaraRouter);
 app.use("/dashboardDisponibilidade", dashboardDisponibilidadeRouter);
+app.use("/dashboardJonas", dashboardJonasRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`
