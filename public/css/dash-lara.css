@@ -25,7 +25,7 @@ body {
     font-family: 'Inter', sans-serif;
 }
 
-
+/* Tela inteira sem rolagem: navbar em cima e o resto ocupa a altura que sobra */
 .tela {
     height: 100vh;
     overflow: hidden;
@@ -34,6 +34,7 @@ body {
 }
 
 
+/* ---------- NAVBAR (igual às outras telas do grupo) ---------- */
 
 .logo-destaque {
     color: var(--destaque);
@@ -124,7 +125,7 @@ body {
 }
 
 
-
+/* ---------- ÁREA PRINCIPAL: 2 colunas ---------- */
 
 .dashboard {
     width: 100%;
@@ -141,7 +142,7 @@ body {
 }
 
 
-
+/* ---------- COLUNA DA ESQUERDA: impressão digital + KPIs ---------- */
 
 .kpis {
     width: 100%;
@@ -217,7 +218,7 @@ body {
     background: var(--anomalia);
 }
 
-
+/* Um bloco por servidor, dividindo a altura do card */
 .servidores {
     flex: 1;
     min-height: 0;
@@ -281,7 +282,7 @@ body {
     text-align: center;
 }
 
-
+/* A frase de baixo leva a cor do status do servidor */
 .motivo-1 {
     color: var(--normal);
 }
@@ -300,7 +301,7 @@ body {
     text-align: center;
 }
 
-
+/* Os 2 KPIs lado a lado embaixo da impressão digital */
 .kpis-detalhes {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -348,6 +349,8 @@ body {
 }
 
 
+/* ---------- COLUNA DA DIREITA: cabeçalho + gráfico ---------- */
+
 .conteudo {
     min-width: 0;
     min-height: 0;
@@ -378,7 +381,7 @@ body {
     font-size: 12px;
 }
 
-
+/* Bolinha verde de "ao vivo" */
 .atualizacao i {
     width: 8px;
     height: 8px;
@@ -458,7 +461,7 @@ body {
     border-radius: 2px;
 }
 
-
+/* Resumo e controles do gráfico "Desvio do comportamento normal" */
 .resumo b {
     color: var(--texto);
 }
@@ -497,7 +500,7 @@ body {
     font-weight: 600;
 }
 
-
+/* Ícones da legenda */
 .ico {
     display: inline-block;
 }
@@ -521,6 +524,7 @@ body {
     border-top: 2px solid var(--texto-secundario);
 }
 
+/* Botões de troca de métrica */
 .periodos {
     display: flex;
     gap: 6px;
@@ -576,6 +580,78 @@ body {
 }
 
 
+/* ---------- TELAS MENORES (notebook 1366x768) ---------- */
+
+@media (max-height: 800px) {
+    .navbar,
+    .navbar-conteudo {
+        min-height: 62px;
+    }
+
+    .dashboard {
+        padding: 14px 22px;
+        gap: 16px;
+    }
+
+    .pagina-topo h1 {
+        font-size: 24px;
+    }
+
+    .cabecalho-grafico {
+        padding: 14px 18px;
+    }
+
+    .kpi {
+        min-height: 70px;
+        padding: 12px 16px;
+    }
+
+    .kpi b {
+        font-size: 22px;
+    }
+}
+
+
+/* ---------- CELULAR: aqui a rolagem volta, porque não cabe ---------- */
+
+@media (max-width: 768px) {
+    .tela {
+        height: auto;
+        overflow: auto;
+    }
+
+    .navbar,
+    .navbar-conteudo {
+        flex-direction: column;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .botoes-dashboards {
+        flex-wrap: wrap;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+        padding: 16px 14px;
+    }
+
+    .servidores {
+        grid-auto-rows: 260px;
+    }
+
+    .cabecalho-grafico {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .grafico {
+        height: 320px;
+        flex: none;
+    }
+}
+
+/* Botão "Gerar relatório" (envia o relatório no Slack) */
 .btn-relatorio {
     padding: 7px 14px;
     border: 1px solid var(--destaque);
@@ -598,5 +674,6 @@ body {
     opacity: 0.6;
     cursor: wait;
 }
+
 
 

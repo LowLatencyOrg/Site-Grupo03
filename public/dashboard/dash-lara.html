@@ -100,7 +100,8 @@
                         <div class="linha-controles">
                             <span class="rotulo">Servidor</span>
                             <select id="servidorGrafico"></select>
-            
+                            <!-- NOVO: botão do relatório (fora da div "periodos" para não virar botão de métrica) -->
+                            <button id="btnRelatorio" class="btn-relatorio" onclick="gerarRelatorio()">Gerar relatório</button>
                         </div>
                         <div class="periodos" role="group" aria-label="Métrica">
                             <button data-p="cpu" aria-pressed="true">CPU</button>
@@ -374,7 +375,7 @@
 
         }
 
-        // Recebe a situação atual (uma linha por servidor + métrica) e redesenha os losangos
+       
         function desenharDigitais(situacao) {
 
             for (let s = 0; s < servidores.length; s++) {
@@ -846,7 +847,32 @@
 
         }
 
-       
+
+        // NOVO: botão "Gerar relatório" -> roda o relatorio.py no servidor e manda no Slack
+        function gerarRelatorio() {
+
+            let botao = document.getElementById('btnRelatorio');
+            botao.disabled = true;
+            botao.textContent = 'Enviando...';
+
+            fetch('/dashboardLara/relatorio', { method: 'POST' })
+                .then(function (resposta) {
+                    botao.textContent = resposta.ok ? 'Enviado no Slack ✓' : 'Erro ao enviar';
+                })
+                .catch(function (erro) {
+                    console.log('Erro ao gerar relatório: ', erro);
+                    botao.textContent = 'Erro ao enviar';
+                })
+                .finally(function () {
+                    setTimeout(function () {
+                        botao.disabled = false;
+                        botao.textContent = 'Gerar relatório';
+                    }, 3000);
+                });
+
+        }
+
+
         // Ação dos botões
 
         let botoes = document.querySelectorAll('.periodos button');
