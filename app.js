@@ -67,6 +67,8 @@ app.use("/dashboardPreditiva", dashboardPreditivaRouter);
 app.use("/dashboardLara", dashboardLaraRouter);
 app.use("/dashboardDisponibilidade", dashboardDisponibilidadeRouter);
 app.use("/dashboardJonas", dashboardJonasRouter);
+app.use("/relatorios", express.static(path.join(__dirname, "src", "relatorios", "pdfs")));
+console.log("PDFs servidos de:", path.join(__dirname, "src", "relatorios", "pdfs"));
 
 app.listen(PORTA_APP, function () {
     console.log(`
