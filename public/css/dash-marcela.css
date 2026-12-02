@@ -274,56 +274,51 @@
     margin: 0 auto;
 }
 
-@media (max-width: 768px) {
-    .dashboard-marcela {
-        padding: 24px 16px 36px;
-    }
-
-    .marcela-topo {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .marcela-controle-servidor {
-        width: 100%;
-    }
-
-    .marcela-controle-servidor select {
-        width: 100%;
-    }
-
-    .marcela-identificacao {
-        align-items: flex-start;
-    }
-
-    .marcela-identificacao h1 {
-        font-size: 29px;
-    }
-
-    .marcela-status {
-        grid-template-columns: 1fr;
-        gap: 24px;
-        padding: 24px;
-    }
-
-    .disponibilidade-info {
-        padding-left: 0;
-        padding-top: 24px;
-        border-left: none;
-        border-top: 1px solid var(--borda-forte);
-    }
+/* Servidor disponível */
+#statusIndicador.disponivel {
+    border-color: #68dda8;
 }
 
-@media (max-width: 480px) {
-    .marcela-indicadores {
-        grid-template-columns: 1fr;
-    }
+#statusIndicador.disponivel #statusServidor {
+    color: #68dda8;
+}
 
-    .status-indicador h2 {
-        font-size: 25px;
-    }
+#statusIndicador.disponivel #statusIcone {
+    color: #68dda8;
+}
 
-    .disponibilidade-info strong {
-        font-size: 40px;
-    }
+/* Servidor indisponível */
+#statusIndicador.indisponivel {
+    border-color: #dc2626;
+}
+
+#statusIndicador.indisponivel #statusServidor {
+    color: #dc2626;
+}
+
+#statusIndicador.indisponivel #statusIcone {
+    color: #dc2626;
+}
+
+.botao-relatorio {
+    margin-top: 6px;
+    padding: 10px 18px;
+
+    color: #0b111e;
+    background: var(--destaque);
+    border: none;
+    border-radius: 8px;
+
+    font: 700 13px var(--fonte-corpo);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.botao-relatorio:hover {
+    opacity: 0.85;
+}
+
+.botao-relatorio:disabled {
+    opacity: 0.5;
+    cursor: wait;
 }
