@@ -1,334 +1,494 @@
-/* ==========================================================
-   LowLatency | Dashboard Preditiva (Tela Única Sem Scroll)
-   Complementa public/css/dashboards.css
-   ========================================================== */
+/* ==========================================================================
+   Dashboard Preditiva de Saturação (CPU & RAM) - Low Latency SRE (100vh)
+   ========================================================================== */
 
-body.tela-preditiva {
-    height: 100vh;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--fundo);
-    color: var(--texto);
-    font-family: var(--fonte-corpo);
+:root {
+    --bg-primario: #090d16;
+    --bg-card: #111a2d;
+    --bg-card-hover: #16223b;
+    --borda-sutil: #1e293b;
+    --borda-destaque: #394862;
+    --cor-normal: #68dda8;
+    --cor-alerta: #eab308;
+    --cor-critico: #dc2626;
+    --cor-info: #38bdf8;
+    --texto-principal: #f8fafc;
+    --texto-secundario: #94a3b8;
 }
 
-.tela-preditiva .navbar {
+html,
+body.preditiva-body {
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--bg-primario);
+    color: var(--texto-principal);
+    font-family: 'Inter', sans-serif;
+}
+
+body.preditiva-body {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Cabeçalho / Navbar alinhado com a página de Diagnóstico */
+header.topo-preditiva {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 28px;
+    background-color: #090d16;
+    border-bottom: 1px solid #1e293b;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.logo-preditiva {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #f8fafc;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
     flex-shrink: 0;
 }
 
-.tela-preditiva .navbar-conteudo {
-    min-height: 64px;
+.logo-preditiva img {
+    width: 32px;
+    height: 32px;
+    max-width: 32px;
+    max-height: 32px;
+    object-fit: contain;
+    display: block;
 }
 
-.botao-nav.ativo {
-    border-color: var(--destaque);
-    color: var(--destaque);
-    background: rgba(104, 221, 168, 0.10);
+.logo-preditiva .logo-destaque {
+    color: #68dda8;
 }
 
-.dashboard-preditiva {
+header.topo-preditiva .botoes-dashboards {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+}
+
+header.topo-preditiva .botao-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #0b111e;
+    color: #e2e8f0;
+    border: 1px solid #263245;
+    border-radius: 6px;
+    padding: 8px 15px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+header.topo-preditiva .botao-nav:hover {
+    background-color: #16223b;
+    border-color: #394862;
+    color: #ffffff;
+}
+
+header.topo-preditiva .botao-nav.ativo {
+    border-color: #68dda8;
+    color: #68dda8;
+}
+
+header.topo-preditiva .btn-voltar-principal {
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+/* Container Principal travado na altura restante da viewport */
+.preditiva-container {
+    width: 100%;
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 14px 28px 18px;
+    box-sizing: border-box;
     flex: 1;
     min-height: 0;
-    width: 100%;
-    max-width: 1380px;
-    margin: 0 auto;
-    padding: 14px 25px 18px;
     display: flex;
     flex-direction: column;
     gap: 14px;
     overflow: hidden;
 }
 
-/* Cabeçalho compacto */
-.cabecalho-preditiva {
+/* Barra Compacta de Título e Controles SRE */
+.barra-controle-sre {
     flex-shrink: 0;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 14px;
 }
 
-.cabecalho-preditiva h1 {
-    font-family: var(--fonte-titulo);
-    font-size: 26px;
+.barra-controle-sre h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.55rem;
     font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.4px;
+    margin: 0;
+    color: var(--texto-principal);
+    letter-spacing: 0.3px;
 }
 
-.controles-sre {
+.controles-inline {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
 }
 
-.controle-item {
-    display: flex;
+.filtro-inline {
+    display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
-.controle-item label {
-    font-size: 11px;
-    font-weight: 600;
+.filtro-inline label {
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.6px;
     color: var(--texto-secundario);
+    font-weight: 600;
 }
 
-.controle-item select {
-    height: 36px;
-    padding: 0 12px;
-    background: #0b111e;
-    border: 1px solid var(--borda-forte);
-    border-radius: 8px;
-    color: var(--texto);
-    font-family: var(--fonte-corpo);
-    font-size: 13px;
-    font-weight: 500;
+.select-sre {
+    background-color: #0b111e;
+    color: var(--texto-principal);
+    border: 1px solid #263245;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.83rem;
+    min-width: 160px;
     cursor: pointer;
     transition: border-color 0.2s ease;
 }
 
-.controle-item select:hover,
-.controle-item select:focus {
-    border-color: var(--destaque);
+.select-sre:hover,
+.select-sre:focus {
+    border-color: var(--cor-normal);
     outline: none;
 }
 
-.status-ciclo {
-    height: 36px;
-    padding: 0 12px;
+.indicador-polling {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--card);
-    border: 1px solid var(--borda);
-    border-radius: 8px;
-    font-size: 12px;
+    background-color: #0b111e;
+    border: 1px solid #263245;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
     color: var(--texto-secundario);
-    font-variant-numeric: tabular-nums;
+    height: 34px;
+    box-sizing: border-box;
 }
 
-.pulso-ativo {
-    width: 7px;
-    height: 7px;
+.pulso-live {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 8px rgba(104, 221, 168, 0.7);
+    background-color: var(--cor-normal);
+    box-shadow: 0 0 8px var(--cor-normal);
+    animation: pulsar 1.8s infinite;
 }
 
-/* Grid de 3 KPIs enxutos */
+@keyframes pulsar {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.btn-jira-manual {
+    background-color: rgba(104, 221, 168, 0.12);
+    color: var(--cor-normal);
+    border: 1px solid rgba(104, 221, 168, 0.45);
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    height: 34px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-jira-manual:hover {
+    background-color: rgba(104, 221, 168, 0.22);
+    color: #ffffff;
+}
+
+/* Grid de 4 Cards KPIs */
 .grid-kpis-preditivos {
     flex-shrink: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 14px;
 }
 
-.kpi-pred-card {
-    background: var(--card);
-    border: 1px solid var(--borda);
-    border-radius: var(--raio);
-    padding: 14px 18px;
+.card-kpi {
+    background-color: var(--bg-card);
+    border: 1px solid var(--borda-sutil);
+    border-radius: 10px;
+    padding: 13px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 6px;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    gap: 8px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.kpi-pred-card:hover {
-    background: var(--card-hover);
-    border-color: var(--borda-forte);
+.card-kpi:hover {
+    background-color: var(--bg-card-hover);
+    border-color: var(--borda-destaque);
 }
 
-.kpi-pred-card.borda-alerta {
-    border-color: rgba(234, 179, 8, 0.65);
+.card-kpi.borda-critico {
+    border-color: rgba(220, 38, 38, 0.65);
+    box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.2);
 }
 
-.kpi-pred-card.borda-critico {
-    border-color: rgba(220, 38, 38, 0.8);
+.card-kpi.borda-alerta {
+    border-color: rgba(234, 179, 8, 0.55);
 }
 
-.kpi-pred-topo {
+.kpi-topo {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
 }
 
-.kpi-pred-titulo {
-    font-size: 12px;
+.kpi-titulo {
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--texto-secundario);
+    letter-spacing: 0.3px;
+}
+
+.badge-status {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.badge-normal {
+    background-color: rgba(104, 221, 168, 0.14);
+    color: var(--cor-normal);
+    border: 1px solid rgba(104, 221, 168, 0.35);
+}
+
+.badge-alerta {
+    background-color: rgba(234, 179, 8, 0.15);
+    color: var(--cor-alerta);
+    border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.badge-critico {
+    background-color: rgba(220, 38, 38, 0.18);
+    color: #f87171;
+    border: 1px solid rgba(220, 38, 38, 0.5);
+}
+
+.badge-coletando {
+    background-color: rgba(56, 189, 248, 0.14);
+    color: var(--cor-info);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.kpi-linha-central {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.kpi-valor-principal {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--texto-principal);
+}
+
+.kpi-taxa-lateral {
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--texto-secundario);
 }
 
-.badge-semaforo {
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-}
-
-.badge-semaforo.normal {
-    color: var(--ok);
-    background: rgba(104, 221, 168, 0.12);
-}
-
-.badge-semaforo.alerta {
-    color: var(--alerta);
-    background: rgba(234, 179, 8, 0.14);
-}
-
-.badge-semaforo.critico {
-    color: #fca5a5;
-    background: rgba(220, 38, 38, 0.22);
-}
-
-.kpi-pred-linha-principal {
+.kpi-rodape {
     display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-}
-
-.kpi-pred-valor {
-    font-family: var(--fonte-titulo);
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.05;
-    color: var(--texto);
-    font-variant-numeric: tabular-nums;
-}
-
-.kpi-pred-valor.normal {
-    color: var(--ok);
-}
-
-.kpi-pred-valor.alerta {
-    color: var(--alerta);
-}
-
-.kpi-pred-valor.critico {
-    color: #f87171;
-}
-
-.kpi-pred-taxa {
-    font-size: 12px;
+    align-items: center;
+    font-size: 0.75rem;
     color: var(--texto-secundario);
-    font-variant-numeric: tabular-nums;
+    border-top: 1px solid var(--borda-sutil);
+    padding-top: 6px;
 }
 
-.kpi-duplo-valores {
-    display: flex;
-    align-items: baseline;
-    gap: 28px;
-}
-
-.kpi-duplo-item {
-    display: flex;
-    align-items: baseline;
+/* Card 3: Comparativo CPU vs RAM */
+.comparativo-recursos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
 }
 
-.kpi-duplo-item span {
-    font-size: 12px;
+.bloco-recurso {
+    background-color: rgba(9, 13, 22, 0.5);
+    border: 1px solid var(--borda-sutil);
+    border-radius: 7px;
+    padding: 6px 10px;
+}
+
+.bloco-recurso-label {
+    font-size: 0.7rem;
     color: var(--texto-secundario);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1px;
 }
 
-.kpi-duplo-item strong {
-    font-family: var(--fonte-titulo);
-    font-size: 30px;
+.bloco-recurso-valor {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.35rem;
     font-weight: 700;
-    line-height: 1.05;
-    color: var(--texto);
-    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--texto-principal);
 }
 
-/* Área dos 2 Gráficos preenchendo o restante da viewport */
+.barra-progresso-mini {
+    width: 100%;
+    height: 4px;
+    background-color: #1e293b;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.barra-progresso-fill {
+    height: 100%;
+    background-color: var(--cor-normal);
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* Área Principal de Gráficos preenchendo exatamente o espaço restante */
 .grid-graficos-preditivos {
     flex: 1;
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: minmax(0, 1fr);
     gap: 16px;
 }
 
-.card-grafico-pred {
+.card-grafico {
+    background-color: var(--bg-card);
+    border: 1px solid var(--borda-sutil);
+    border-radius: 10px;
+    padding: 14px 18px;
     min-height: 0;
-    min-width: 0;
-    background: var(--card);
-    border: 1px solid var(--borda);
-    border-radius: var(--raio);
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.grafico-pred-header {
+.grafico-cabecalho {
     flex-shrink: 0;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+    align-items: flex-start;
     flex-wrap: wrap;
+    gap: 8px;
 }
 
-.grafico-pred-header h2 {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--texto);
+.grafico-cabecalho h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 2px 0;
+    color: var(--texto-principal);
 }
 
-.legenda-preditiva {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 11px;
+.grafico-cabecalho p {
+    margin: 0;
+    font-size: 0.78rem;
     color: var(--texto-secundario);
 }
 
-.legenda-item {
-    display: inline-flex;
+.controles-grafico {
+    display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
-.traco-solido {
-    width: 14px;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--destaque);
+/* Grupo de botões alternáveis */
+.toggle-grupo {
+    display: inline-flex;
+    background-color: var(--bg-primario);
+    border: 1px solid #263245;
+    border-radius: 6px;
+    padding: 2px;
 }
 
-.traco-solido-ram {
-    width: 14px;
-    height: 3px;
-    border-radius: 2px;
-    background: #38bdf8;
+.btn-toggle {
+    background: transparent;
+    border: none;
+    color: var(--texto-secundario);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.traco-tracejado {
-    width: 14px;
-    height: 0;
-    border-top: 2px dashed #eab308;
+.btn-toggle:hover {
+    color: var(--texto-principal);
 }
 
-.traco-limite {
-    width: 14px;
-    height: 0;
-    border-top: 2px dotted #dc2626;
+.btn-toggle.ativo {
+    background-color: #16223b;
+    color: var(--cor-normal);
+    box-shadow: inset 0 0 0 1px rgba(104, 221, 168, 0.35);
 }
 
+.tag-equacao {
+    background-color: var(--bg-primario);
+    border: 1px solid #263245;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--cor-normal);
+    white-space: nowrap;
+}
+
+/* Wrapper fluido para o Chart.js não forçar scroll */
 .canvas-wrapper {
     position: relative;
     flex: 1;
@@ -337,30 +497,135 @@ body.tela-preditiva {
 }
 
 .canvas-wrapper canvas {
-    display: block;
-    max-width: 100%;
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
 }
 
-@media (max-width: 1024px) {
-    body.tela-preditiva {
-        height: auto;
-        overflow: auto;
-    }
+.grafico-nota-rodape {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--texto-secundario);
+    border-top: 1px solid var(--borda-sutil);
+    padding-top: 7px;
+}
 
-    .dashboard-preditiva {
+/* Modal Jira Manual */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(4, 7, 13, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+}
+
+.modal-overlay.aberto {
+    display: flex;
+}
+
+.modal-box {
+    background-color: var(--bg-card);
+    border: 1px solid var(--borda-destaque);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 540px;
+    padding: 24px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+}
+
+.modal-box h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.45rem;
+    margin: 0 0 14px 0;
+}
+
+.campo-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.campo-modal label {
+    font-size: 0.8rem;
+    color: var(--texto-secundario);
+    font-weight: 600;
+}
+
+.campo-modal input,
+.campo-modal select,
+.campo-modal textarea {
+    background-color: var(--bg-primario);
+    border: 1px solid var(--borda-destaque);
+    border-radius: 8px;
+    color: var(--texto-principal);
+    padding: 10px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+}
+
+.campo-modal textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.modal-botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.btn-secundario {
+    background-color: transparent;
+    border: 1px solid var(--borda-destaque);
+    color: var(--texto-secundario);
+    border-radius: 8px;
+    padding: 9px 16px;
+    cursor: pointer;
+}
+
+.feedback-jira {
+    margin-top: 10px;
+    font-size: 0.84rem;
+    display: none;
+}
+
+/* Responsividade apenas em telas menores que 1100px */
+@media (max-width: 1100px) {
+    html,
+    body.preditiva-body {
+        height: auto;
+        overflow-y: auto;
+    }
+    .preditiva-container {
         overflow: visible;
     }
+    .grid-kpis-preditivos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .grid-graficos-preditivos {
+        grid-template-columns: 1fr;
+    }
+    .canvas-wrapper {
+        height: 290px;
+        flex: none;
+    }
+}
 
+@media (max-width: 680px) {
     .grid-kpis-preditivos {
         grid-template-columns: 1fr;
     }
-
-    .grid-graficos-preditivos {
-        grid-template-columns: 1fr;
-        grid-template-rows: none;
-    }
-
-    .canvas-wrapper {
-        height: 260px;
+    .preditiva-container {
+        padding: 16px;
     }
 }

@@ -34,6 +34,12 @@ function listarServidoresPorUsuario(idUsuario) {
             ON s.fk_status = st.id_status
         WHERE u.id_usuario = ${idUser}
           AND s.fk_status = 1
+          AND EXISTS (
+              SELECT 1
+              FROM servidor_componente sc
+              WHERE sc.fk_servidor = s.id_servidor
+                AND sc.fk_componente IN (1, 2)
+          )
         ORDER BY s.id_servidor ASC;
     `;
     return database.executar(instrucao);

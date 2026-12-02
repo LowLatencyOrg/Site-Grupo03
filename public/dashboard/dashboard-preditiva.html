@@ -5,609 +5,1026 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LowLatency | Monitoramento Preditivo</title>
-
+    <link rel="icon" href="../assets/icon/logobranca.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap"
         rel="stylesheet">
-
     <link rel="stylesheet" href="../css/dashboards.css">
     <link rel="stylesheet" href="../css/dashboard-preditiva.css">
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* Ajustes de respiro e limpeza visual */
+        .preditiva-container {
+            gap: 18px;
+            padding-top: 18px;
+        }
+
+        .barra-controle-sre {
+            padding: 12px 18px;
+            border-color: rgba(148, 163, 184, 0.14);
+        }
+
+        .grid-kpis-preditivos {
+            gap: 16px;
+        }
+
+        .card-kpi {
+            padding: 16px 18px;
+            border-color: rgba(148, 163, 184, 0.14);
+            gap: 10px;
+        }
+
+        .kpi-titulo {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            letter-spacing: 0.02em;
+        }
+
+        .kpi-valor-principal {
+            font-size: 1.75rem;
+            line-height: 1.1;
+        }
+
+        .kpi-subinfo {
+            font-size: 0.76rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .comparativo-recursos {
+            gap: 16px;
+            margin-top: 2px;
+        }
+
+        .bloco-recurso-label {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .bloco-recurso-valor {
+            font-size: 1.35rem;
+            margin-bottom: 6px;
+        }
+
+        .grid-graficos-preditivos {
+            gap: 18px;
+        }
+
+        .card-grafico {
+            padding: 18px 20px;
+            border-color: rgba(148, 163, 184, 0.14);
+        }
+
+        .grafico-cabecalho {
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        .grafico-cabecalho h2 {
+            font-size: 1.05rem;
+        }
+
+        .resumo-frota-tag {
+            font-size: 0.76rem;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .tag-equacao {
+            font-size: 0.74rem;
+            opacity: 0.85;
+        }
+
+        .canvas-wrapper {
+            height: 310px;
+        }
+        .navbar .btn-voltar-principal {
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .navbar .botao-nav.ativo {
+            border-color: #68dda8;
+            color: #68dda8;
+            background: rgba(104, 221, 168, 0.1);
+        }
+    </style>
 </head>
 
-<body class="tela-preditiva">
+<body class="preditiva-body">
 
-    <header class="navbar">
+   <header class="navbar">
         <div class="conteiner navbar-conteudo">
-
-            <a href="../index.html" class="logo">
+            <a href="dashboard-principal.html" class="logo">
                 <img src="../assets/icon/logobranca.png" class="logo-imagem" alt="Logo LowLatency">
                 <span>Low<span class="logo-destaque">Latency</span></span>
             </a>
 
             <nav class="botoes-dashboards" aria-label="Dashboards individuais">
-                <a href="dashboard-principal.html" class="botao-nav">Visão Geral</a>
                 <a href="dash-kajio.html" class="botao-nav">Diagnóstico</a>
-                <a href="dashboard-preditiva.html" class="botao-nav">Sistema preditivo</a>
+                <a href="dashboard-preditiva.html" class="botao-nav ativo">Sistema preditivo</a>
                 <a href="dash-marcela.html" class="botao-nav">Disponibilidade de Servidores</a>
-                <a href="dash-lara.html" class="botao-nav">dash lara</a>
-                <a href="" class="botao-nav">dash jonas</a>
+                <a href="dash-lara.html" class="botao-nav">Detecção de Anomalias</a>
+                <a href="dash-jonas.html" class="botao-nav">dash jonas</a>
             </nav>
 
-            <div class="menu-usuario">
-                <button type="button" class="botao-hamburguer" id="btnMenu" aria-expanded="false"
-                    aria-controls="menuDropdown" aria-label="Abrir menu">
-                    <span class="linha"></span>
-                    <span class="linha"></span>
-                    <span class="linha"></span>
-                </button>
-
-                <ul class="menu-opcoes" id="menuDropdown" role="menu">
-                    <li class="menu-categoria">Navegação</li>
-                    <li>
-                        <a href="dashboard-principal.html" class="menu-item">
-                            <span>Dashboard Principal</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="../index.html" class="menu-item">
-                            <span>Voltar ao Início</span>
-                        </a>
-                    </li>
-                    <li class="menu-divisor" role="separator"></li>
-                    <li>
-                        <button type="button" class="menu-item item-sair" onclick="encerrarSessao()">
-                            <span>Encerrar Sessão</span>
-                        </button>
-                    </li>
-                </ul>
-            </div>
-
+            <a href="dashboard-principal.html" class="botao-nav btn-voltar-principal">
+                Voltar para Dashboard Principal ↗
+            </a>
         </div>
     </header>
 
-    <main class="dashboard-preditiva">
+    <main class="preditiva-container">
 
-        <section class="cabecalho-preditiva">
-            <h1>Saturação Preditiva (CPU &amp; RAM)</h1>
+        <!-- Barra de Controles -->
+        <section class="barra-controle-sre">
+            <h1>Saturação Preditiva</h1>
 
-            <div class="controles-sre">
-                <div class="controle-item">
-                    <label for="selectServidor">Servidor</label>
-                    <select id="selectServidor">
-                        <option value="1">Carregando...</option>
+            <div class="controles-inline">
+                <div class="filtro-inline">
+                    <label for="selectServidor">SERVIDOR</label>
+                    <select id="selectServidor" class="select-sre" onchange="trocarParametrosAnalise()">
+                        <option value="">Carregando...</option>
                     </select>
                 </div>
 
-                <div class="controle-item">
-                    <label for="selectJanelaRam">Janela RAM</label>
-                    <select id="selectJanelaRam">
+                <div class="filtro-inline">
+                    <label for="selectJanelaRam">JANELA RAM</label>
+                    <select id="selectJanelaRam" class="select-sre" onchange="trocarParametrosAnalise()">
                         <option value="180" selected>3 horas</option>
                         <option value="360">6 horas</option>
-                        <option value="10">10 min (Demo)</option>
+                        <option value="10">10 min</option>
                     </select>
                 </div>
 
-                <div class="status-ciclo" title="Atualização automática a cada 10 segundos">
-                    <span class="pulso-ativo" aria-hidden="true"></span>
-                    <span id="horaAtualizacao">--:--:--</span>
+                <div class="indicador-polling" title="Atualização automática a cada 10 segundos">
+                    <span class="pulso-live"></span>
+                    <span id="ultimaAtualizacao">--:--:--</span>
                 </div>
 
-                <button type="button" class="btn-abrir-chamado" id="btnAbrirJiraPreditivo">
+                <button type="button" class="btn-jira-manual" onclick="abrirModalJira()">
                     Abrir Chamado
                 </button>
             </div>
         </section>
 
-        <!-- 3 Cards de KPIs -->
-        <section class="grid-kpis-preditivos" aria-label="Indicadores preditivos">
-
-            <article class="kpi-pred-card" id="cardKpiCpu">
-                <div class="kpi-pred-topo">
-                    <span class="kpi-pred-titulo">Runway CPU (15 min)</span>
-                    <span class="badge-semaforo normal" id="badgeCpu">Estável</span>
+        <!-- 4 Cards de KPIs Enxutos -->
+        <section class="grid-kpis-preditivos">
+            <!-- KPI 1: Runway CPU -->
+            <article class="card-kpi" id="cardKpiCpu">
+                <div class="kpi-topo">
+                    <span class="kpi-titulo">Runway CPU (15m)</span>
+                    <span class="badge-status badge-normal" id="badgeCpu">ESTÁVEL</span>
                 </div>
-                <div class="kpi-pred-linha-principal">
-                    <div class="kpi-pred-valor normal" id="valorRunwayCpu">--</div>
-                    <span class="kpi-pred-taxa" id="taxaCpu">0.00%/min</span>
-                </div>
-            </article>
-
-            <article class="kpi-pred-card" id="cardKpiRam">
-                <div class="kpi-pred-topo">
-                    <span class="kpi-pred-titulo" id="tituloJanelaRam">Runway RAM (3h)</span>
-                    <span class="badge-semaforo normal" id="badgeRam">Estável</span>
-                </div>
-                <div class="kpi-pred-linha-principal">
-                    <div class="kpi-pred-valor normal" id="valorRunwayRam">--</div>
-                    <span class="kpi-pred-taxa" id="taxaRam">0.00%/min</span>
+                <div class="kpi-valor-principal" id="valorRunwayCpu">--</div>
+                <div class="kpi-subinfo">
+                    <span id="taxaCpu">+0.00%/min</span>
+                    <span id="amostrasCpu">0 amostras</span>
                 </div>
             </article>
 
-            <article class="kpi-pred-card">
-                <div class="kpi-pred-topo">
-                    <span class="kpi-pred-titulo">Uso Atual</span>
-                    <span class="badge-semaforo normal">Coleta 10s</span>
+            <!-- KPI 2: Runway RAM -->
+            <article class="card-kpi" id="cardKpiRam">
+                <div class="kpi-topo">
+                    <span class="kpi-titulo" id="tituloCardRam">Runway RAM (3h)</span>
+                    <span class="badge-status badge-normal" id="badgeRam">ESTÁVEL</span>
                 </div>
-                <div class="kpi-duplo-valores">
-                    <div class="kpi-duplo-item">
-                        <span>CPU</span>
-                        <strong id="usoAtualCpu">--%</strong>
+                <div class="kpi-valor-principal" id="valorRunwayRam">--</div>
+                <div class="kpi-subinfo">
+                    <span id="taxaRam">+0.00%/min</span>
+                    <span id="amostrasRam">0 min</span>
+                </div>
+            </article>
+
+            <!-- KPI 3: Uso Atual -->
+            <article class="card-kpi">
+                <div class="kpi-topo">
+                    <span class="kpi-titulo">Uso Atual</span>
+                </div>
+                <div class="comparativo-recursos">
+                    <div class="bloco-recurso">
+                        <div class="bloco-recurso-label">
+                            <span>CPU</span>
+                        </div>
+                        <div class="bloco-recurso-valor" id="usoAtualCpu">--%</div>
+                        <div class="barra-progresso-mini">
+                            <div class="barra-progresso-fill" id="barraCpu" style="width: 0%;"></div>
+                        </div>
                     </div>
-                    <div class="kpi-duplo-item">
-                        <span>RAM</span>
-                        <strong id="usoAtualRam">--%</strong>
+                    <div class="bloco-recurso">
+                        <div class="bloco-recurso-label">
+                            <span>RAM</span>
+                        </div>
+                        <div class="bloco-recurso-valor" id="usoAtualRam">--%</div>
+                        <div class="barra-progresso-mini">
+                            <div class="barra-progresso-fill" id="barraRam" style="width: 0%;"></div>
+                        </div>
                     </div>
                 </div>
             </article>
 
+            <!-- KPI 4: Confiabilidade R² -->
+            <article class="card-kpi">
+                <div class="kpi-topo">
+                    <span class="kpi-titulo">Aderência do Modelo</span>
+                    <span class="badge-status badge-coletando" id="badgeConfiabilidade">AGUARDANDO</span>
+                </div>
+                <div class="kpi-valor-principal" id="valorR2Principal">R² 0.00</div>
+                <div class="kpi-subinfo">
+                    <span id="detalheR2Componentes">CPU 0.00 • RAM 0.00</span>
+                    <span id="confirmacaoCpu">Ciclos 0/2</span>
+                </div>
+            </article>
         </section>
 
-        <!-- 2 Gráficos Lado a Lado -->
-        <section class="grid-graficos-preditivos" aria-label="Gráficos de projeção de saturação">
+        <!-- Gráficos Lado a Lado -->
+        <section class="grid-graficos-preditivos">
+            <!-- Gráfico 1: Projeção Linear -->
+            <article class="card-grafico">
+                <div class="grafico-cabecalho">
+                    <h2 id="tituloGraficoProjecao">Projeção — CPU (15 min)</h2>
 
-            <article class="card-grafico-pred">
-                <div class="grafico-pred-header">
-                    <h2>CPU — Curto Prazo (15 min)</h2>
-                    <div class="legenda-preditiva">
-                        <span class="legenda-item"><i class="traco-solido"></i>Real</span>
-                        <span class="legenda-item"><i class="traco-tracejado"></i>Projeção</span>
-                        <span class="legenda-item"><i class="traco-limite"></i>100%</span>
+                    <div class="controles-grafico">
+                        <span class="tag-equacao" id="equacaoProjecao">y = 0.00x + 0.0</span>
+                        <div class="toggle-grupo" role="group" aria-label="Alternar componente">
+                            <button type="button" class="btn-toggle ativo" id="btnCompCpu"
+                                onclick="alternarComponenteProjecao('cpu')">
+                                CPU
+                            </button>
+                            <button type="button" class="btn-toggle" id="btnCompRam"
+                                onclick="alternarComponenteProjecao('ram')">
+                                RAM
+                            </button>
+                        </div>
                     </div>
                 </div>
+
                 <div class="canvas-wrapper">
-                    <canvas id="graficoPredCpu"></canvas>
+                    <canvas id="graficoProjecaoUnificado"></canvas>
                 </div>
             </article>
 
-            <article class="card-grafico-pred">
-                <div class="grafico-pred-header">
-                    <h2>RAM — Médio Prazo (Média/min)</h2>
-                    <div class="legenda-preditiva">
-                        <span class="legenda-item"><i class="traco-solido-ram"></i>Real</span>
-                        <span class="legenda-item"><i class="traco-tracejado"></i>Projeção</span>
-                        <span class="legenda-item"><i class="traco-limite"></i>100%</span>
+            <!-- Gráfico 2: Comparação entre Servidores -->
+            <article class="card-grafico">
+                <div class="grafico-cabecalho">
+                    <h2 id="tituloGraficoComparacao">Servidores — Uso Atual (%)</h2>
+
+                    <div class="controles-grafico">
+                        <span class="resumo-frota-tag" id="rodapeResumoFrota">2 ativos • 0 em risco</span>
+                        <div class="toggle-grupo" role="group" aria-label="Alternar métrica">
+                            <button type="button" class="btn-toggle ativo" id="btnMetricUso"
+                                onclick="alternarMetricaComparacao('uso')">
+                                Uso (%)
+                            </button>
+                            <button type="button" class="btn-toggle" id="btnMetricTaxa"
+                                onclick="alternarMetricaComparacao('taxa')">
+                                Taxa (%/m)
+                            </button>
+                        </div>
                     </div>
                 </div>
+
                 <div class="canvas-wrapper">
-                    <canvas id="graficoPredRam"></canvas>
+                    <canvas id="graficoComparacaoServidores"></canvas>
                 </div>
             </article>
-
         </section>
 
     </main>
 
-    <!-- Modal de Chamado Jira -->
-    <div class="modal-overlay" id="modalJira" aria-hidden="true">
-        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tituloModalJira">
-            <div class="modal-cabecalho">
-                <h2 id="tituloModalJira">Abrir Chamado no Jira</h2>
-                <button type="button" class="modal-fechar" id="btnFecharJira" aria-label="Fechar modal">&times;</button>
+    <!-- Modal Manual para Abertura de Chamado no Jira -->
+    <!-- Modal Manual para Abertura de Chamado no Jira -->
+    <div class="modal-overlay" id="modalJiraOverlay">
+        <div class="modal-box">
+            <h3>Abrir Chamado Preditivo no Jira</h3>
+            <div class="campo-modal">
+                <label for="jiraComponente">Componente</label>
+                <select id="jiraComponente">
+                    <option value="CPU">CPU</option>
+                    <option value="RAM">RAM</option>
+                </select>
             </div>
-
-            <form id="form-chamado-jira" class="form-jira">
-                <div class="form-grupo">
-                    <label for="jira-servidor">Servidor</label>
-                    <select id="jira-servidor" required>
-                        <option value="Matching Engine">Matching Engine</option>
-                        <option value="Market Data">Market Data</option>
-                    </select>
-                </div>
-
-                <div class="form-linha">
-                    <div class="form-grupo">
-                        <label for="jira-componente">Componente</label>
-                        <select id="jira-componente" required>
-                            <option value="CPU">CPU</option>
-                            <option value="RAM">RAM</option>
-                        </select>
-                    </div>
-
-                    <div class="form-grupo">
-                        <label for="jira-severidade">Severidade</label>
-                        <select id="jira-severidade" required>
-                            <option value="Critica">Crítica</option>
-                            <option value="Alta">Alerta</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-grupo">
-                    <label for="jira-titulo">Resumo do Incidente</label>
-                    <input type="text" id="jira-titulo" required>
-                </div>
-
-                <div class="form-grupo">
-                    <label for="jira-descricao">Diagnóstico Preditivo</label>
-                    <textarea id="jira-descricao" rows="3"></textarea>
-                </div>
-
-                <p id="feedback-jira" class="feedback-jira" aria-live="polite"></p>
-
-                <div class="modal-rodape">
-                    <button type="button" class="btn-secundario" id="btnCancelarJira">Cancelar</button>
-                    <button type="submit" class="btn-primario" id="btn-enviar-jira">Registrar Chamado</button>
-                </div>
-            </form>
+            <div class="campo-modal">
+                <label for="jiraSeveridade">Severidade</label>
+                <select id="jiraSeveridade">
+                    <option value="Critica">Crítica (Saturação Iminente)</option>
+                    <option value="Alta" selected>Alta (Tendência Confirmada)</option>
+                </select>
+            </div>
+            <div class="campo-modal">
+                <label for="jiraTitulo">Resumo do Chamado</label>
+                <input type="text" id="jiraTitulo" maxlength="160">
+            </div>
+            <div class="campo-modal">
+                <label for="jiraDescricao">Diagnóstico Técnico da Regressão</label>
+                <textarea id="jiraDescricao"></textarea>
+            </div>
+            <div class="feedback-jira" id="feedbackJira"></div>
+            <div class="modal-botoes">
+                <button type="button" class="btn-secundario" onclick="fecharModalJira()">Cancelar</button>
+                <button type="button" class="btn-jira-manual" id="btnConfirmarJira" onclick="enviarChamadoJiraManual()">
+                    Criar Ticket no Jira
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
-        const idUsuario = sessionStorage.ID_USUARIO || 1;
-        let servidorAtualId = null;
-        let ultimaAnaliseCache = null;
+        let chartProjecao = null;
+        let chartComparacao = null;
+        let componenteAtivo = "cpu";
+        let metricaComparacaoAtiva = "uso";
+        let ultimaAnaliseAtual = null;
+        let ultimoResumoServidores = [];
+        let intervaloAtualizacao = null;
 
-        Chart.defaults.font.family = "'Inter', sans-serif";
-        Chart.defaults.color = "#94a3b8";
-        Chart.defaults.animation = false;
+        document.addEventListener("DOMContentLoaded", async () => {
+            const idUsuario = sessionStorage.ID_USUARIO || 1;
 
-        function criarConfigGrafico(corLinhaReal, incluirLimiar65) {
-            const datasets = [
-                {
-                    label: "Uso Real (%)",
-                    data: [],
-                    borderColor: corLinhaReal,
-                    backgroundColor: "rgba(104, 221, 168, 0.12)",
-                    borderWidth: 2.5,
-                    pointRadius: 2,
-                    tension: 0.2,
-                    spanGaps: false
-                },
-                {
-                    label: "Projeção Linear (%)",
-                    data: [],
-                    borderColor: "#eab308",
-                    borderWidth: 2.5,
-                    borderDash: [6, 6],
-                    pointRadius: 3,
-                    pointBackgroundColor: "#eab308",
-                    tension: 0,
-                    spanGaps: false
-                },
-                {
-                    label: "Saturação (100%)",
-                    data: [],
-                    borderColor: "#dc2626",
-                    borderWidth: 1.5,
-                    borderDash: [3, 3],
-                    pointRadius: 0,
-                    fill: false
-                }
-            ];
+            inicializarGraficos();
+            await carregarServidoresUsuario(idUsuario);
+            await carregarComparacaoServidores(idUsuario);
 
-            if (incluirLimiar65) {
-                datasets.push({
-                    label: "Gatilho CPU (65%)",
-                    data: [],
-                    borderColor: "rgba(234, 179, 8, 0.55)",
-                    borderWidth: 1.2,
-                    borderDash: [4, 4],
-                    pointRadius: 0,
-                    fill: false
-                });
+            intervaloAtualizacao = setInterval(async () => {
+                await Promise.all([
+                    carregarAnalisePreditiva(),
+                    carregarComparacaoServidores(idUsuario)
+                ]);
+            }, 10000);
+        });
+
+        function formatarRunwayCurto(texto) {
+            if (!texto) return "--";
+            if (texto.includes("> 24h")) return "> 24h";
+            return texto;
+        }
+
+        function parseRunwayParaMinutos(runwayMinutos, runwayTexto) {
+            const num = Number(runwayMinutos);
+            if (Number.isFinite(num) && num > 0) return num;
+            if (!runwayTexto || runwayTexto.includes(">")) return null;
+
+            const matchHoras = runwayTexto.match(/(\d+)\s*h/);
+            const matchMin = runwayTexto.match(/(\d+)\s*m/);
+            const horas = matchHoras ? Number(matchHoras[1]) : 0;
+            const mins = matchMin ? Number(matchMin[1]) : 0;
+            const total = horas * 60 + mins;
+            return total > 0 ? total : null;
+        }
+
+        function normalizarAnaliseComponente(comp) {
+            const c = comp || {};
+            const historicoBruto = c.historico || c.pontos || c.serieHistorica || [];
+            const projecaoBruta = c.projecao || c.serieProjecao || [];
+
+            const historico = historicoBruto.map((p) => ({
+                labelHora: p.labelHora || p.label || p.hora_label || "",
+                y: Number(p.y ?? p.valor ?? 0)
+            }));
+
+            const projecao = projecaoBruta.map((p) => ({
+                labelHora: p.labelHora || p.label || "",
+                valorProjetado: Number(p.valorProjetado ?? p.y ?? p.valor ?? 0)
+            }));
+
+            const usoAtual = Number(c.usoAtual ?? (historico.length > 0 ? historico[historico.length - 1].y : 0));
+            const runwayTexto = c.runwayTexto || "Estável (> 24h)";
+            const runwayMinutos = parseRunwayParaMinutos(c.runwayMinutos, runwayTexto);
+
+            let inclinacao = Number(
+                c.inclinacao ?? c.taxaSubida ?? c.taxaVariacao ?? c.taxaCrescimento ?? c.slope ?? 0
+            );
+            if (inclinacao === 0 && runwayMinutos && usoAtual < 100) {
+                inclinacao = (100 - usoAtual) / runwayMinutos;
             }
 
+            const intercepto = Number(c.intercepto ?? 0);
+            const r2 = Number(c.r2 ?? c.coeficienteDeterminacao ?? 0);
+            const estavel = Boolean(c.estavel ?? (runwayMinutos === null || runwayMinutos > 1440));
+            const coletandoHistorico = Boolean(c.coletandoHistorico ?? (c.severidade === "coletando" || historico.length < 6));
+            const severidade = c.severidade || (coletandoHistorico ? "coletando" : "normal");
+
             return {
-                type: "line",
-                data: { labels: [], datasets },
-                options: {
-                    maintainAspectRatio: false,
-                    interaction: {
-                        mode: "index",
-                        intersect: false
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: "#0b111e",
-                            borderColor: "#394862",
-                            borderWidth: 1,
-                            padding: 10
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { color: "rgba(148, 163, 184, 0.06)" },
-                            ticks: { maxTicksLimit: 8 }
-                        },
-                        y: {
-                            min: 0,
-                            max: 105,
-                            grid: { color: "rgba(148, 163, 184, 0.08)" },
-                            ticks: {
-                                callback: (v) => (v <= 100 ? `${v}%` : "")
-                            }
-                        }
-                    }
-                }
+                usoAtual,
+                inclinacao,
+                intercepto,
+                r2,
+                runwayMinutos,
+                runwayTexto,
+                horarioSaturacaoEstimado: c.horarioSaturacaoEstimado || (estavel ? "Estável" : "—"),
+                estavel,
+                coletandoHistorico,
+                emRisco: Boolean(c.emAlertaPreditivo ?? c.emRisco),
+                severidade,
+                statusLabel: c.statusLabel || (coletandoHistorico ? "COLETANDO" : estavel ? "ESTÁVEL" : severidade.toUpperCase()),
+                amostras: Number(c.amostras ?? c.totalAmostras ?? historico.length),
+                ciclosConfirmados: Number(c.ciclosConfirmados ?? 0),
+                ciclosNecessarios: Number(c.ciclosNecessarios ?? 2),
+                historico,
+                projecao
             };
         }
 
-        const chartCpu = new Chart(
-            document.getElementById("graficoPredCpu"),
-            criarConfigGrafico("#68dda8", false)
-        );
-
-        const chartRam = new Chart(
-            document.getElementById("graficoPredRam"),
-            criarConfigGrafico("#38bdf8", false)
-        );
-
-        function atualizarSerieGrafico(chart, previsao, temLimiar65) {
-            const hist = previsao.historico || [];
-            const proj = previsao.projecao || [];
-
-            const labels = [];
-            const serieReal = [];
-            const serieProj = [];
-
-            for (let i = 0; i < hist.length; i++) {
-                labels.push(hist[i].label);
-                serieReal.push(hist[i].valor);
-                if (i === hist.length - 1 && proj.length > 0) {
-                    serieProj.push(hist[i].valor);
-                } else {
-                    serieProj.push(null);
-                }
-            }
-
-            for (let j = 0; j < proj.length; j++) {
-                labels.push(proj[j].label);
-                serieReal.push(null);
-                serieProj.push(proj[j].valor);
-            }
-
-            const totalPontos = labels.length;
-            chart.data.labels = labels;
-            chart.data.datasets[0].data = serieReal;
-            chart.data.datasets[1].data = serieProj;
-            chart.data.datasets[2].data = new Array(totalPontos).fill(100);
-
-            if (temLimiar65 && chart.data.datasets[3]) {
-                chart.data.datasets[3].data = new Array(totalPontos).fill(65);
-            }
-
-            chart.update();
-        }
-
-        function aplicarEstiloCard(cardId, badgeId, valorId, severidade, statusTexto) {
-            const card = document.getElementById(cardId);
-            const badge = document.getElementById(badgeId);
-            const valor = document.getElementById(valorId);
-
-            card.classList.remove("borda-alerta", "borda-critico");
-            badge.classList.remove("normal", "alerta", "critico");
-            valor.classList.remove("normal", "alerta", "critico");
-
-            if (severidade === "critico") {
-                card.classList.add("borda-critico");
-            } else if (severidade === "alerta") {
-                card.classList.add("borda-alerta");
-            }
-
-            badge.classList.add(severidade);
-            badge.textContent = statusTexto;
-            valor.classList.add(severidade);
-        }
-
-        async function carregarServidores() {
+        async function carregarServidoresUsuario(idUsuario) {
             const select = document.getElementById("selectServidor");
             try {
-                const resp = await fetch(`/dashboardPreditiva/servidores/${idUsuario}`);
-                const servidores = await resp.json();
+                const resposta = await fetch(`/dashboardPreditiva/servidores/${idUsuario}`);
+                if (!resposta.ok) {
+                    throw new Error(`HTTP ${resposta.status}`);
+                }
+                const dados = await resposta.json();
+                const servidores = Array.isArray(dados) ? dados : (dados.servidores || []);
 
-                if (!Array.isArray(servidores) || servidores.length === 0) {
-                    select.innerHTML = `<option value="1">matching-engine-01</option>`;
-                    servidorAtualId = 1;
+                if (servidores.length === 0) {
+                    select.innerHTML = `<option value="">Nenhum servidor ativo</option>`;
                     return;
                 }
-
-                const paramsUrl = new URLSearchParams(window.location.search);
-                const servidorQuery = Number.parseInt(paramsUrl.get("servidor"), 10);
 
                 select.innerHTML = servidores
                     .map((s) => `<option value="${s.id_servidor}">${s.hostname}</option>`)
                     .join("");
 
-                if (
-                    Number.isInteger(servidorQuery) &&
-                    servidores.some((s) => s.id_servidor === servidorQuery)
-                ) {
-                    select.value = String(servidorQuery);
-                }
-
-                servidorAtualId = Number(select.value);
+                await carregarAnalisePreditiva();
             } catch (erro) {
                 console.error("Erro ao carregar servidores:", erro);
-                servidorAtualId = 1;
+                select.innerHTML = `<option value="">Erro ao carregar</option>`;
             }
         }
 
-        async function atualizarDashboardPreditiva() {
-            if (!servidorAtualId) {
+        function trocarParametrosAnalise() {
+            carregarAnalisePreditiva();
+        }
+
+        function alternarComponenteProjecao(componente) {
+            componenteAtivo = componente;
+            document.getElementById("btnCompCpu").classList.toggle("ativo", componente === "cpu");
+            document.getElementById("btnCompRam").classList.toggle("ativo", componente === "ram");
+
+            if (ultimaAnaliseAtual) {
+                atualizarKpiConfiabilidade(ultimaAnaliseAtual);
+                atualizarGraficoProjecao(ultimaAnaliseAtual);
+            }
+        }
+
+        function alternarMetricaComparacao(metrica) {
+            metricaComparacaoAtiva = metrica;
+            document.getElementById("btnMetricUso").classList.toggle("ativo", metrica === "uso");
+            document.getElementById("btnMetricTaxa").classList.toggle("ativo", metrica === "taxa");
+
+            document.getElementById("tituloGraficoComparacao").textContent =
+                metrica === "uso"
+                    ? "Servidores — Uso Atual (%)"
+                    : "Servidores — Taxa de Subida (%/min)";
+
+            renderizarGraficoComparacao(ultimoResumoServidores);
+        }
+
+        async function carregarAnalisePreditiva() {
+            const idServidor = document.getElementById("selectServidor").value;
+            const janelaRam = document.getElementById("selectJanelaRam").value;
+
+            if (!idServidor) return;
+
+            try {
+                const resposta = await fetch(`/dashboardPreditiva/analise/${idServidor}?janelaRam=${janelaRam}`);
+                if (!resposta.ok) throw new Error("Erro ao consultar análise.");
+
+                const bruto = await resposta.json();
+                const dados = {
+                    servidor: bruto.servidor,
+                    cpu: normalizarAnaliseComponente(bruto.cpu),
+                    ram: normalizarAnaliseComponente(bruto.ram)
+                };
+
+                ultimaAnaliseAtual = dados;
+                atualizarKpis(dados);
+                atualizarGraficoProjecao(dados);
+
+                document.getElementById("ultimaAtualizacao").textContent =
+                    new Date().toLocaleTimeString("pt-BR", { hour12: false });
+            } catch (erro) {
+                console.error("Erro ao atualizar análise:", erro);
+            }
+        }
+
+        async function carregarComparacaoServidores(idUsuario) {
+            try {
+                const resposta = await fetch(`/dashboardPreditiva/resumo/${idUsuario}`);
+                if (!resposta.ok) return;
+
+                const resumo = await resposta.json();
+                const detalhes = Array.isArray(resumo)
+                    ? resumo
+                    : (resumo.detalhes || resumo.servidores || []);
+
+                ultimoResumoServidores = detalhes.map((item) => ({
+                    id_servidor: item.id_servidor,
+                    hostname: item.hostname,
+                    emRisco: Boolean(item.emRisco),
+                    cpuUso: Number(item.cpuUso ?? item.cpu?.usoAtual ?? 0),
+                    cpuTaxa: Number(item.cpuTaxa ?? item.cpu?.inclinacao ?? 0),
+                    cpuRunway: item.cpuRunway || item.cpu?.runwayTexto || "Estável (> 24h)",
+                    ramUso: Number(item.ramUso ?? item.ram?.usoAtual ?? 0),
+                    ramTaxa: Number(item.ramTaxa ?? item.ram?.inclinacao ?? 0),
+                    ramRunway: item.ramRunway || item.ram?.runwayTexto || "Estável (> 24h)"
+                }));
+
+                const total = resumo.totalServidores ?? ultimoResumoServidores.length;
+                const emRisco = resumo.emRisco ?? ultimoResumoServidores.filter((s) => s.emRisco).length;
+
+                document.getElementById("rodapeResumoFrota").textContent =
+                    `${total} ativos • ${emRisco} em risco`;
+
+                renderizarGraficoComparacao(ultimoResumoServidores);
+            } catch (erro) {
+                console.error("Erro ao carregar comparação:", erro);
+            }
+        }
+
+        function aplicarClasseSeveridade(badgeEl, cardEl, severidade, texto) {
+            badgeEl.className = "badge-status";
+            if (cardEl) cardEl.classList.remove("borda-critico", "borda-alerta");
+
+            if (severidade === "critico") {
+                badgeEl.classList.add("badge-critico");
+                if (cardEl) cardEl.classList.add("borda-critico");
+            } else if (severidade === "alerta") {
+                badgeEl.classList.add("badge-alerta");
+                if (cardEl) cardEl.classList.add("borda-alerta");
+            } else if (severidade === "coletando") {
+                badgeEl.classList.add("badge-coletando");
+            } else {
+                badgeEl.classList.add("badge-normal");
+            }
+
+            badgeEl.textContent = String(texto).toUpperCase();
+        }
+
+        function atualizarKpis(dados) {
+            const { cpu, ram } = dados;
+
+            // KPI 1: CPU
+            document.getElementById("valorRunwayCpu").textContent = formatarRunwayCurto(cpu.runwayTexto);
+            document.getElementById("taxaCpu").textContent =
+                `${cpu.inclinacao >= 0 ? "+" : ""}${cpu.inclinacao.toFixed(2)}%/min`;
+            document.getElementById("amostrasCpu").textContent = `${cpu.amostras} amostras`;
+            aplicarClasseSeveridade(
+                document.getElementById("badgeCpu"),
+                document.getElementById("cardKpiCpu"),
+                cpu.severidade,
+                cpu.statusLabel
+            );
+
+            // KPI 2: RAM
+            const janelaSelect = document.getElementById("selectJanelaRam");
+            const textoJanela = janelaSelect.options[janelaSelect.selectedIndex].text;
+            document.getElementById("tituloCardRam").textContent = `Runway RAM (${textoJanela})`;
+            document.getElementById("valorRunwayRam").textContent = formatarRunwayCurto(ram.runwayTexto);
+            document.getElementById("taxaRam").textContent =
+                `${ram.inclinacao >= 0 ? "+" : ""}${ram.inclinacao.toFixed(2)}%/min`;
+            document.getElementById("amostrasRam").textContent = `${ram.amostras} min`;
+            aplicarClasseSeveridade(
+                document.getElementById("badgeRam"),
+                document.getElementById("cardKpiRam"),
+                ram.severidade,
+                ram.statusLabel
+            );
+
+            // KPI 3: Uso Atual
+            document.getElementById("usoAtualCpu").textContent = `${cpu.usoAtual.toFixed(1)}%`;
+            document.getElementById("usoAtualRam").textContent = `${ram.usoAtual.toFixed(1)}%`;
+
+            const barraCpu = document.getElementById("barraCpu");
+            barraCpu.style.width = `${Math.min(100, cpu.usoAtual)}%`;
+            barraCpu.style.backgroundColor =
+                cpu.usoAtual > 85 ? "#dc2626" : cpu.usoAtual > 65 ? "#eab308" : "#68dda8";
+
+            const barraRam = document.getElementById("barraRam");
+            barraRam.style.width = `${Math.min(100, ram.usoAtual)}%`;
+            barraRam.style.backgroundColor =
+                ram.usoAtual > 85 ? "#dc2626" : ram.usoAtual > 75 ? "#eab308" : "#68dda8";
+
+            atualizarKpiConfiabilidade(dados);
+        }
+
+        function atualizarKpiConfiabilidade(dados) {
+            const { cpu, ram } = dados;
+            const foco = componenteAtivo === "cpu" ? cpu : ram;
+
+            document.getElementById("valorR2Principal").textContent = `R² ${foco.r2.toFixed(2)}`;
+            document.getElementById("detalheR2Componentes").textContent =
+                `CPU ${cpu.r2.toFixed(2)} • RAM ${ram.r2.toFixed(2)}`;
+            document.getElementById("confirmacaoCpu").textContent =
+                `Ciclos ${cpu.ciclosConfirmados}/${cpu.ciclosNecessarios}`;
+
+            const badgeConf = document.getElementById("badgeConfiabilidade");
+            badgeConf.className = "badge-status";
+
+            if (foco.coletandoHistorico) {
+                badgeConf.classList.add("badge-coletando");
+                badgeConf.textContent = "COLETANDO";
+            } else if (foco.estavel) {
+                badgeConf.classList.add("badge-normal");
+                badgeConf.textContent = "ESTÁVEL";
+            } else if (foco.r2 >= 0.7) {
+                badgeConf.classList.add("badge-critico");
+                badgeConf.textContent = "ALTA";
+            } else {
+                badgeConf.classList.add("badge-alerta");
+                badgeConf.textContent = "MODERADA";
+            }
+        }
+
+        function inicializarGraficos() {
+            const ctxProjecao = document.getElementById("graficoProjecaoUnificado").getContext("2d");
+            const ctxComparacao = document.getElementById("graficoComparacaoServidores").getContext("2d");
+
+            chartProjecao = new Chart(ctxProjecao, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: "Uso Real (%)",
+                            data: [],
+                            borderColor: "#68dda8",
+                            backgroundColor: "rgba(104, 221, 168, 0.08)",
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            tension: 0.25,
+                            fill: true
+                        },
+                        {
+                            label: "Projeção",
+                            data: [],
+                            borderColor: "#38bdf8",
+                            borderWidth: 2,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            tension: 0,
+                            fill: false
+                        },
+                        {
+                            label: "Gatilho (65%)",
+                            data: [],
+                            borderColor: "rgba(234, 179, 8, 0.45)",
+                            borderWidth: 1.2,
+                            borderDash: [4, 4],
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: "Limite (100%)",
+                            data: [],
+                            borderColor: "rgba(220, 38, 38, 0.55)",
+                            borderWidth: 1.2,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            align: "start",
+                            labels: {
+                                color: "#94a3b8",
+                                boxWidth: 14,
+                                boxHeight: 2,
+                                padding: 14,
+                                font: { family: "Inter", size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: "#090d16",
+                            borderColor: "#394862",
+                            borderWidth: 1,
+                            titleColor: "#f8fafc",
+                            bodyColor: "#cbd5e1"
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: "#64748b", maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+                            grid: { display: false },
+                            border: { display: false }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                color: "#64748b",
+                                stepSize: 25,
+                                callback: (val) => `${val}%`
+                            },
+                            grid: { color: "rgba(148, 163, 184, 0.06)" },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+
+            chartComparacao = new Chart(ctxComparacao, {
+                type: "bar",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: "CPU",
+                            data: [],
+                            backgroundColor: "rgba(104, 221, 168, 0.85)",
+                            borderRadius: 4,
+                            categoryPercentage: 0.45,
+                            barPercentage: 0.85
+                        },
+                        {
+                            label: "RAM",
+                            data: [],
+                            backgroundColor: "rgba(56, 189, 248, 0.85)",
+                            borderRadius: 4,
+                            categoryPercentage: 0.45,
+                            barPercentage: 0.85
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (_event, elementos) => {
+                        if (!elementos || elementos.length === 0) return;
+                        const servidorClicado = ultimoResumoServidores[elementos[0].index];
+                        if (servidorClicado) {
+                            document.getElementById("selectServidor").value = String(servidorClicado.id_servidor);
+                            carregarAnalisePreditiva();
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            align: "start",
+                            labels: {
+                                color: "#94a3b8",
+                                boxWidth: 12,
+                                padding: 14,
+                                font: { family: "Inter", size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: "#090d16",
+                            borderColor: "#394862",
+                            borderWidth: 1,
+                            titleColor: "#f8fafc",
+                            bodyColor: "#cbd5e1",
+                            callbacks: {
+                                afterBody: (items) => {
+                                    if (!items || items.length === 0) return "";
+                                    const srv = ultimoResumoServidores[items[0].dataIndex];
+                                    if (!srv) return "";
+                                    return [
+                                        `Runway CPU: ${srv.cpuRunway}`,
+                                        `Runway RAM: ${srv.ramRunway}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: "#e2e8f0", font: { weight: "600", size: 12 } },
+                            grid: { display: false },
+                            border: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: "#64748b",
+                                maxTicksLimit: 5,
+                                callback: (val) =>
+                                    metricaComparacaoAtiva === "taxa"
+                                        ? `${Number(val).toFixed(2)}%/m`
+                                        : `${val}%`
+                            },
+                            grid: { color: "rgba(148, 163, 184, 0.06)" },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function montarSeriesGrafico(analise) {
+            const historico = analise.historico || [];
+            const projecaoCompleta = analise.projecao || [];
+            const pontosFuturos = projecaoCompleta.length > 1 ? projecaoCompleta.slice(1) : [];
+
+            const labels = [
+                ...historico.map((p) => p.labelHora),
+                ...pontosFuturos.map((p) => p.labelHora)
+            ];
+
+            const serieReal = [
+                ...historico.map((p) => p.y),
+                ...Array(pontosFuturos.length).fill(null)
+            ];
+
+            const serieProjecao = historico.length > 0 && pontosFuturos.length > 0
+                ? [
+                    ...Array(historico.length - 1).fill(null),
+                    historico[historico.length - 1].y,
+                    ...pontosFuturos.map((p) => p.valorProjetado)
+                ]
+                : Array(labels.length).fill(null);
+
+            const linha65 = Array(labels.length).fill(65);
+            const linha100 = Array(labels.length).fill(100);
+
+            return { labels, serieReal, serieProjecao, linha65, linha100 };
+        }
+
+        function atualizarGraficoProjecao(dados) {
+            const isCpu = componenteAtivo === "cpu";
+            const analise = isCpu ? dados.cpu : dados.ram;
+            const { labels, serieReal, serieProjecao, linha65, linha100 } = montarSeriesGrafico(analise);
+
+            if (isCpu) {
+                document.getElementById("tituloGraficoProjecao").textContent = "Projeção — CPU (15 min)";
+            } else {
+                const janelaSelect = document.getElementById("selectJanelaRam");
+                const textoJanela = janelaSelect.options[janelaSelect.selectedIndex].text;
+                document.getElementById("tituloGraficoProjecao").textContent = `Projeção — RAM (${textoJanela})`;
+            }
+
+            const sinal = analise.intercepto >= 0 ? "+" : "-";
+            document.getElementById("equacaoProjecao").textContent =
+                `y = ${analise.inclinacao.toFixed(3)}x ${sinal} ${Math.abs(analise.intercepto).toFixed(1)}`;
+
+            chartProjecao.data.labels = labels;
+            chartProjecao.data.datasets[0].label = isCpu ? "CPU (%)" : "RAM (%)";
+            chartProjecao.data.datasets[0].data = serieReal;
+            chartProjecao.data.datasets[0].borderColor =
+                analise.severidade === "critico"
+                    ? "#dc2626"
+                    : analise.severidade === "alerta"
+                        ? "#eab308"
+                        : isCpu ? "#68dda8" : "#38bdf8";
+
+            chartProjecao.data.datasets[1].data = serieProjecao;
+            chartProjecao.data.datasets[2].data = isCpu ? linha65 : [];
+            chartProjecao.data.datasets[2].hidden = !isCpu;
+            chartProjecao.data.datasets[3].data = linha100;
+            chartProjecao.update("none");
+        }
+
+        function renderizarGraficoComparacao(servidores) {
+            if (!Array.isArray(servidores) || servidores.length === 0) {
+                chartComparacao.data.labels = ["Sem servidores"];
+                chartComparacao.data.datasets[0].data = [0];
+                chartComparacao.data.datasets[1].data = [0];
+                chartComparacao.update("none");
                 return;
             }
 
-            const janelaRam = document.getElementById("selectJanelaRam").value;
-            const labelJanelaRam =
-                janelaRam === "10" ? "10 min" : janelaRam === "360" ? "6h" : "3h";
-            document.getElementById(
-                "tituloJanelaRam"
-            ).textContent = `Runway RAM (${labelJanelaRam})`;
+            const labels = servidores.map((s) => s.hostname);
 
-            try {
-                const resp = await fetch(
-                    `/dashboardPreditiva/analise/${servidorAtualId}?janelaRam=${janelaRam}`,
-                    { cache: "no-store" }
+            if (metricaComparacaoAtiva === "taxa") {
+                chartComparacao.options.scales.y.max = undefined;
+                chartComparacao.options.scales.y.grace = "15%";
+                chartComparacao.options.scales.y.ticks.stepSize = undefined;
+                chartComparacao.options.scales.y.ticks.maxTicksLimit = 5;
+                chartComparacao.data.datasets[0].label = "Taxa CPU (%/min)";
+                chartComparacao.data.datasets[1].label = "Taxa RAM (%/min)";
+                chartComparacao.data.datasets[0].data = servidores.map((s) =>
+                    Math.max(0, Number(s.cpuTaxa.toFixed(3)))
                 );
-                if (!resp.ok) {
-                    return;
-                }
-
-                const dados = await resp.json();
-                ultimaAnaliseCache = dados;
-
-                document.getElementById("valorRunwayCpu").textContent = dados.cpu.runwayTexto;
-                document.getElementById("taxaCpu").textContent = `${
-                    dados.cpu.inclinacaoPorMinuto >= 0 ? "+" : ""
-                }${dados.cpu.inclinacaoPorMinuto}%/min`;
-                aplicarEstiloCard(
-                    "cardKpiCpu",
-                    "badgeCpu",
-                    "valorRunwayCpu",
-                    dados.cpu.severidade,
-                    dados.cpu.statusTexto
+                chartComparacao.data.datasets[1].data = servidores.map((s) =>
+                    Math.max(0, Number(s.ramTaxa.toFixed(3)))
                 );
-
-                document.getElementById("valorRunwayRam").textContent = dados.ram.runwayTexto;
-                document.getElementById("taxaRam").textContent = `${
-                    dados.ram.inclinacaoPorMinuto >= 0 ? "+" : ""
-                }${dados.ram.inclinacaoPorMinuto}%/min`;
-                aplicarEstiloCard(
-                    "cardKpiRam",
-                    "badgeRam",
-                    "valorRunwayRam",
-                    dados.ram.severidade,
-                    dados.ram.statusTexto
+            } else {
+                chartComparacao.options.scales.y.max = 100;
+                chartComparacao.options.scales.y.grace = 0;
+                chartComparacao.options.scales.y.ticks.stepSize = 25;
+                chartComparacao.options.scales.y.ticks.maxTicksLimit = 5;
+                chartComparacao.data.datasets[0].label = "Uso CPU (%)";
+                chartComparacao.data.datasets[1].label = "Uso RAM (%)";
+                chartComparacao.data.datasets[0].data = servidores.map((s) =>
+                    Number(s.cpuUso.toFixed(1))
                 );
-
-                document.getElementById("usoAtualCpu").textContent = `${dados.cpu.usoAtual}%`;
-                document.getElementById("usoAtualRam").textContent = `${dados.ram.usoAtual}%`;
-
-                atualizarSerieGrafico(chartCpu, dados.cpu, false);
-                atualizarSerieGrafico(chartRam, dados.ram, false);
-
-                document.getElementById("horaAtualizacao").textContent =
-                    new Date().toLocaleTimeString("pt-BR", {
-                        timeZone: "America/Sao_Paulo",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        second: "2-digit"
-                    });
-            } catch (erro) {
-                console.error("Erro ao atualizar dashboard preditiva:", erro);
+                chartComparacao.data.datasets[1].data = servidores.map((s) =>
+                    Number(s.ramUso.toFixed(1))
+                );
             }
+
+            chartComparacao.data.labels = labels;
+            chartComparacao.update("none");
         }
 
-        document.getElementById("selectServidor").addEventListener("change", function (e) {
-            servidorAtualId = Number(e.target.value);
-            atualizarDashboardPreditiva();
-        });
+        /* ==========================================================================
+           Modal Manual Jira (/api/jira/chamados)
+           ========================================================================== */
+        function abrirModalJira() {
+            const modal = document.getElementById("modalJiraOverlay");
+            const feedback = document.getElementById("feedbackJira");
+            feedback.style.display = "none";
 
-        document.getElementById("selectJanelaRam").addEventListener("change", function () {
-            atualizarDashboardPreditiva();
-        });
+            const focoCpu = componenteAtivo === "cpu";
+            const nomeComp = focoCpu ? "CPU" : "RAM";
+            document.getElementById("jiraComponente").value = nomeComp;
 
-        const btnMenu = document.getElementById("btnMenu");
-        const menuDropdown = document.getElementById("menuDropdown");
-        btnMenu.addEventListener("click", function (e) {
-            e.stopPropagation();
-            const aberto = menuDropdown.classList.toggle("open");
-            btnMenu.classList.toggle("open", aberto);
-            btnMenu.setAttribute("aria-expanded", aberto);
-        });
-        document.addEventListener("click", function (e) {
-            if (!e.target.closest(".menu-usuario")) {
-                menuDropdown.classList.remove("open");
-                btnMenu.classList.remove("open");
-                btnMenu.setAttribute("aria-expanded", "false");
+            if (ultimaAnaliseAtual) {
+                const { servidor, cpu, ram } = ultimaAnaliseAtual;
+                const alvo = focoCpu ? cpu : ram;
+
+                document.getElementById("jiraSeveridade").value =
+                    alvo.severidade === "critico" ? "Critica" : "Alta";
+
+                document.getElementById("jiraTitulo").value =
+                    `[Preditivo] ${nomeComp} atingirá 100% em ${alvo.runwayTexto} - ${servidor.hostname}`;
+
+                document.getElementById("jiraDescricao").value =
+                    `Análise Preditiva Low Latency (Ambiente B3)\n` +
+                    `Servidor: ${servidor.hostname} (ID #${servidor.id_servidor})\n` +
+                    `CPU Atual: ${cpu.usoAtual.toFixed(1)}% | Taxa: ${cpu.inclinacao.toFixed(3)}%/min | Runway: ${cpu.runwayTexto} (R²: ${cpu.r2.toFixed(2)})\n` +
+                    `RAM Atual: ${ram.usoAtual.toFixed(1)}% | Taxa: ${ram.inclinacao.toFixed(3)}%/min | Runway: ${ram.runwayTexto} (R²: ${ram.r2.toFixed(2)})\n\n` +
+                    `Ação preventiva solicitada antes de saturação de recurso.`;
             }
-        });
-        function encerrarSessao() {
-            sessionStorage.clear();
-            window.location.href = "../index.html";
+
+            modal.classList.add("aberto");
         }
-
-        const modalJira = document.getElementById("modalJira");
-        const btnAbrirJira = document.getElementById("btnAbrirJiraPreditivo");
-        const btnFecharJira = document.getElementById("btnFecharJira");
-        const btnCancelarJira = document.getElementById("btnCancelarJira");
-        const formJira = document.getElementById("form-chamado-jira");
-        const feedbackJira = document.getElementById("feedback-jira");
-
-        btnAbrirJira.addEventListener("click", function () {
-            feedbackJira.textContent = "";
-            feedbackJira.className = "feedback-jira";
-
-            if (ultimaAnaliseCache) {
-                const srvNome = ultimaAnaliseCache.servidor.hostname.toLowerCase().includes("market")
-                    ? "Market Data"
-                    : "Matching Engine";
-                document.getElementById("jira-servidor").value = srvNome;
-
-                const priorizarRam =
-                    ultimaAnaliseCache.ram.emAlertaPreditivo &&
-                    !ultimaAnaliseCache.cpu.emAlertaPreditivo;
-                document.getElementById("jira-componente").value = priorizarRam ? "RAM" : "CPU";
-
-                const alvo = priorizarRam ? ultimaAnaliseCache.ram : ultimaAnaliseCache.cpu;
-                const compNome = priorizarRam ? "RAM" : "CPU";
-
-                document.getElementById(
-                    "jira-titulo"
-                ).value = `[Preditivo] ${compNome} - Runway ${alvo.runwayTexto} (${ultimaAnaliseCache.servidor.hostname})`;
-                document.getElementById(
-                    "jira-descricao"
-                ).value = `Análise Preditiva:\nServidor: ${ultimaAnaliseCache.servidor.hostname}\nCPU: ${ultimaAnaliseCache.cpu.usoAtual}% (Runway: ${ultimaAnaliseCache.cpu.runwayTexto})\nRAM: ${ultimaAnaliseCache.ram.usoAtual}% (Runway: ${ultimaAnaliseCache.ram.runwayTexto})`;
-            }
-
-            modalJira.classList.add("aberto");
-            modalJira.setAttribute("aria-hidden", "false");
-        });
 
         function fecharModalJira() {
-            modalJira.classList.remove("aberto");
-            modalJira.setAttribute("aria-hidden", "true");
+            document.getElementById("modalJiraOverlay").classList.remove("aberto");
         }
 
-        btnFecharJira.addEventListener("click", fecharModalJira);
-        btnCancelarJira.addEventListener("click", fecharModalJira);
+        async function enviarChamadoJiraManual() {
+            const selectSrv = document.getElementById("selectServidor");
+            const hostnameFallback = selectSrv.options[selectSrv.selectedIndex]?.text || "matching-engine-01";
+            const servidor = ultimaAnaliseAtual?.servidor?.hostname || hostnameFallback;
+            const componente = document.getElementById("jiraComponente").value;
+            const severidade = document.getElementById("jiraSeveridade").value;
+            const titulo = document.getElementById("jiraTitulo").value.trim();
+            const descricao = document.getElementById("jiraDescricao").value.trim();
+            const feedback = document.getElementById("feedbackJira");
+            const btn = document.getElementById("btnConfirmarJira");
 
-        formJira.addEventListener("submit", async function (e) {
-            e.preventDefault();
-            const btnEnviar = document.getElementById("btn-enviar-jira");
-            const payload = {
-                servidor: document.getElementById("jira-servidor").value,
-                componente: document.getElementById("jira-componente").value,
-                severidade: document.getElementById("jira-severidade").value,
-                titulo: document.getElementById("jira-titulo").value.trim(),
-                descricao: document.getElementById("jira-descricao").value.trim()
-            };
+            if (!titulo || !descricao) {
+                feedback.style.display = "block";
+                feedback.style.color = "#eab308";
+                feedback.textContent = "Preencha o resumo e a descrição antes de enviar.";
+                return;
+            }
 
-            btnEnviar.disabled = true;
-            btnEnviar.textContent = "Enviando...";
-            feedbackJira.textContent = "";
+            btn.disabled = true;
+            btn.textContent = "Enviando...";
 
             try {
                 const resposta = await fetch("/api/jira/chamados", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        servidor,
+                        componente,
+                        severidade,
+                        titulo,
+                        descricao
+                    })
                 });
-                const dados = await resposta.json();
-                if (!resposta.ok) {
-                    throw new Error(dados.erro || "Erro ao registrar chamado no Jira.");
-                }
-                feedbackJira.className = "feedback-jira sucesso";
-                feedbackJira.innerHTML = `Chamado criado: <a href="${dados.url}" target="_blank" rel="noopener">${dados.chave}</a>`;
-            } catch (erro) {
-                feedbackJira.className = "feedback-jira erro-msg";
-                feedbackJira.textContent = `Falha: ${erro.message}`;
-            } finally {
-                btnEnviar.disabled = false;
-                btnEnviar.textContent = "Registrar Chamado";
-            }
-        });
 
-        (async function iniciar() {
-            await carregarServidores();
-            await atualizarDashboardPreditiva();
-            setInterval(atualizarDashboardPreditiva, 10000);
-        })();
+                const dados = await resposta.json().catch(() => ({}));
+
+                if (!resposta.ok) {
+                    const detalhe = dados.detalhes ? ` (${JSON.stringify(dados.detalhes)})` : "";
+                    throw new Error((dados.erro || "Erro ao criar chamado no Jira.") + detalhe);
+                }
+
+                feedback.style.display = "block";
+                feedback.style.color = "#68dda8";
+                feedback.innerHTML = dados.chave && dados.url
+                    ? `Chamado criado: <a href="${dados.url}" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:underline;">${dados.chave}</a>`
+                    : "Chamado criado com sucesso no Jira Service Management!";
+            } catch (erro) {
+                feedback.style.display = "block";
+                feedback.style.color = "#f87171";
+                feedback.textContent = `Falha: ${erro.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Criar Ticket no Jira";
+            }
+        }
     </script>
 </body>
 

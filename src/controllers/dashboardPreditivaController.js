@@ -12,6 +12,46 @@ function normalizarJanelaRam(valorQuery) {
     return JANELA_RAM_PADRAO_MINUTOS;
 }
 
+function extrairTaxaSubida(previsao) {
+    if (!previsao || typeof previsao !== "object") {
+        return 0;
+    }
+
+    const candidatos = [
+        previsao.taxaSubida,
+        previsao.taxaSubidaMin,
+        previsao.inclinacaoPorMinuto,
+        previsao.taxaPorMinuto,
+        previsao.taxaCrescimento,
+        previsao.taxaVariacao,
+        previsao.inclinacao,
+        previsao.slope,
+        previsao.coeficienteAngular
+    ];
+
+    for (const valor of candidatos) {
+        const num = Number(valor);
+        if (Number.isFinite(num) && num !== 0) {
+            return num;
+        }
+    }
+
+    const usoAtual = Number(previsao.usoAtual);
+    const runwayMinutos = Number(previsao.runwayMinutos);
+    if (Number.isFinite(usoAtual) && Number.isFinite(runwayMinutos) && runwayMinutos > 0 && usoAtual < 100) {
+        return (100 - usoAtual) / runwayMinutos;
+    }
+
+    for (const valor of candidatos) {
+        const num = Number(valor);
+        if (Number.isFinite(num)) {
+            return num;
+        }
+    }
+
+    return 0;
+}
+
 async function gerarAnaliseServidor(idServidor, janelaRamMinutos) {
     const [servidores, leiturasCpu, leiturasRam] = await Promise.all([
         dashboardPreditivaModel.buscarServidorPorId(idServidor),
@@ -47,6 +87,9 @@ async function gerarAnaliseServidor(idServidor, janelaRamMinutos) {
         janelaMinutos: janelaRamMinutos
     });
 
+    const taxaCpu = extrairTaxaSubida(previsaoCpu);
+    const taxaRam = extrairTaxaSubida(previsaoRam);
+
     const alertasRecentes = await dashboardPreditivaModel.listarAlertasRecentesSlack(
         servidor.fk_empresa,
         12
@@ -65,8 +108,14 @@ async function gerarAnaliseServidor(idServidor, janelaRamMinutos) {
             limiarCpuAlertaRunwayMin: 30,
             limiarRamAlertaRunwayMin: 120
         },
-        cpu: previsaoCpu,
-        ram: previsaoRam,
+        cpu: {
+            ...previsaoCpu,
+            inclinacao: taxaCpu
+        },
+        ram: {
+            ...previsaoRam,
+            inclinacao: taxaRam
+        },
         alertasRecentes: alertasRecentes || [],
         geradoEm: new Date().toISOString()
     };
@@ -110,6 +159,7 @@ async function obterResumoEmpresa(req, res) {
                 totalServidores: 0,
                 emRisco: 0,
                 statusGeral: "normal",
+                destaque: null,
                 detalhes: []
             });
         }
@@ -128,8 +178,8 @@ async function obterResumoEmpresa(req, res) {
         const detalhes = analises
             .filter(Boolean)
             .map((a) => {
-                const riscoCpu = a.cpu.emAlertaPreditivo;
-                const riscoRam = a.ram.emAlertaPreditivo;
+                const riscoCpu = Boolean(a.cpu.emAlertaPreditivo ?? a.cpu.emRisco);
+                const riscoRam = Boolean(a.ram.emAlertaPreditivo ?? a.ram.emRisco);
                 if (riscoCpu || riscoRam) {
                     emRisco += 1;
                 }
@@ -142,12 +192,15 @@ async function obterResumoEmpresa(req, res) {
                 const item = {
                     id_servidor: a.servidor.id_servidor,
                     hostname: a.servidor.hostname,
-                    cpuUso: a.cpu.usoAtual,
-                    cpuRunway: a.cpu.runwayTexto,
-                    cpuSeveridade: a.cpu.severidade,
-                    ramUso: a.ram.usoAtual,
-                    ramRunway: a.ram.runwayTexto,
-                    ramSeveridade: a.ram.severidade
+                    emRisco: riscoCpu || riscoRam,
+                    cpuUso: Number(a.cpu.usoAtual ?? 0),
+                    cpuTaxa: Number(a.cpu.inclinacao ?? 0),
+                    cpuRunway: a.cpu.runwayTexto || "Estável (> 24h)",
+                    cpuSeveridade: a.cpu.severidade || "normal",
+                    ramUso: Number(a.ram.usoAtual ?? 0),
+                    ramTaxa: Number(a.ram.inclinacao ?? 0),
+                    ramRunway: a.ram.runwayTexto || "Estável (> 24h)",
+                    ramSeveridade: a.ram.severidade || "normal"
                 };
 
                 if (!destaque && (riscoCpu || riscoRam)) {
