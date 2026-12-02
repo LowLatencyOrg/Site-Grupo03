@@ -37,5 +37,11 @@ router.get(
     }
 );
 
+router.get(
+    "/relatorio-pdf/:idUsuario", 
+    function (req, res) {
+    dashboardDisponibilidadeController.gerarRelatorioPDF(req, res);
+});
+
 
 module.exports = router;
