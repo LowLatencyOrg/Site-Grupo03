@@ -1,4 +1,7 @@
 var baselineModel = require("../models/dashboardLaraModel.js");
+var path = require("path");
+var fs = require("fs");
+var { spawn } = require("child_process");
 
 function kpis(req, res) {
     Promise.all([
@@ -32,9 +35,7 @@ function kpis(req, res) {
 
 function situacao(req, res) {
     baselineModel.situacaoAtual()
-        .then(function (resultado) {
-            res.status(200).json(resultado);
-        })
+        .then(function (resultado) { res.status(200).json(resultado); })
         .catch(function (erro) {
             console.log("Erro ao buscar situação atual:", erro.sqlMessage || erro);
             res.status(500).json(erro.sqlMessage || "Erro ao buscar situação atual");
@@ -43,9 +44,7 @@ function situacao(req, res) {
 
 function servidores(req, res) {
     baselineModel.listarServidores()
-        .then(function (resultado) {
-            res.status(200).json(resultado);
-        })
+        .then(function (resultado) { res.status(200).json(resultado); })
         .catch(function (erro) {
             console.log("Erro ao listar servidores:", erro.sqlMessage || erro);
             res.status(500).json(erro.sqlMessage || "Erro ao listar servidores");
@@ -53,7 +52,6 @@ function servidores(req, res) {
 }
 
 function serie(req, res) {
-    // Number() garante que só números vão para o SQL
     var idServidor = Number(req.params.idServidor);
     var idComponente = Number(req.params.idComponente);
     var idMetrica = Number(req.params.idMetrica);
@@ -83,9 +81,40 @@ function serie(req, res) {
         });
 }
 
+function gerarRelatorio(req, res) {
+    var pasta = path.join(__dirname, "..", "relatorios");
+    var pythonVenv = process.platform === "win32"
+        ? path.join(pasta, "venv", "Scripts", "python.exe")
+        : path.join(pasta, "venv", "bin", "python");
+    var python = fs.existsSync(pythonVenv)
+        ? pythonVenv
+        : (process.platform === "win32" ? "python" : "python3");
+
+    var processo = spawn(python, ["relatorio-lara.py", "--canal", "slack"], { cwd: pasta });
+    var erro = "";
+
+    processo.stderr.on("data", function (dado) { erro += dado.toString(); });
+
+    processo.on("error", function (e) {
+        console.log("Não conseguiu rodar o Python:", e.message);
+        if (!res.headersSent) res.status(500).json("Python não encontrado no servidor");
+    });
+
+    processo.on("close", function (codigo) {
+        if (res.headersSent) return;
+        if (codigo === 0) {
+            res.status(200).json("Relatório enviado ao Slack");
+        } else {
+            console.log("Erro no relatorio.py:", erro);
+            res.status(500).json("Erro ao gerar relatório");
+        }
+    });
+}
+
 module.exports = {
     kpis,
     situacao,
     servidores,
-    serie
+    serie,
+    gerarRelatorio
 };

@@ -16,6 +16,7 @@ Uso:
     python relatorio.py --so-mostrar    # só gera o PDF e imprime o resumo, não envia
 """
 import argparse
+import requests
 import io
 import math
 import os

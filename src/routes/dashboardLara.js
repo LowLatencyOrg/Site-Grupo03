@@ -23,4 +23,8 @@ router.get("/serie/:idServidor/:idComponente/:idMetrica", function (req, res) {
    dashboardLaraController.serie(req, res);
 });
 
+router.post("/relatorio", function (req, res) {
+    dashboardLaraController.gerarRelatorio(req, res);
+});
+
 module.exports = router;
