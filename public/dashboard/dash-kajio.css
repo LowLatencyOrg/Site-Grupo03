@@ -1,0 +1,526 @@
+.pagina-diagnostico {
+    --espaco-diagnostico: clamp(8px, 1.6vh, 16px);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.pagina-diagnostico .navbar-conteudo {
+    min-height: 0;
+    gap: 8px 16px;
+    padding: 8px clamp(12px, 2vw, 24px);
+}
+
+.pagina-diagnostico .botoes-dashboards {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pagina-diagnostico .botao-nav {
+    padding: 7px 9px;
+    text-align: center;
+    white-space: normal;
+}
+
+.dashboard-kajio {
+    flex: 1;
+    width: 100%;
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: var(--espaco-diagnostico) clamp(12px, 2vw, 24px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-diagnostico);
+}
+
+.kajio-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--espaco-diagnostico);
+}
+
+.kajio-controle-servidor {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: clamp(150px, 28vw, 280px);
+}
+
+.kajio-controle-servidor label {
+    color: var(--texto-secundario);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#selectServidor {
+    width: 100%;
+    padding: 7px 10px;
+    background: #0b111e;
+    color: var(--texto);
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font: 500 13px var(--fonte-corpo);
+    cursor: pointer;
+}
+
+#selectServidor:focus {
+    border-color: var(--destaque);
+}
+
+.kajio-identificacao {
+    text-align: right;
+}
+
+.kajio-identificacao h1 {
+    font: 700 clamp(20px, 3.5vw, 30px)/1.1 var(--fonte-titulo);
+}
+
+.kajio-identificacao p {
+    margin-top: 5px;
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.kajio-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 420px);
+    gap: var(--espaco-diagnostico);
+}
+
+.kajio-componentes {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(min-content, 1fr));
+    gap: var(--espaco-diagnostico);
+}
+
+.kajio-lateral {
+    min-width: 0;
+    display: grid;
+    grid-template-rows: minmax(min-content, 1.35fr) repeat(2, minmax(min-content, .9fr));
+    gap: var(--espaco-diagnostico);
+}
+
+.diagnostico-card,
+.lateral-card {
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+.diagnostico-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.metric-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    border-bottom: 1px solid var(--borda);
+    border-radius: calc(var(--raio) - 1px) calc(var(--raio) - 1px) 0 0;
+    overflow: clip;
+}
+
+.metric-tabs button {
+    flex: 1 0 auto;
+    padding: clamp(5px, 1vh, 9px) clamp(5px, 1vw, 10px);
+    border: 0;
+    border-right: 1px solid var(--borda);
+    background: #0d1526;
+    color: var(--texto-secundario);
+    font: 600 12px var(--fonte-corpo);
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+}
+
+.metric-tabs button:hover {
+    color: var(--texto);
+    background: #121d31;
+}
+
+.metric-tabs button.ativo {
+    color: var(--texto);
+    background: var(--primaria);
+}
+
+.metric-tabs button:focus-visible {
+    outline-offset: -3px;
+}
+
+.metric-content {
+    flex: 1;
+    padding: var(--espaco-diagnostico);
+    display: flex;
+    flex-direction: column;
+}
+
+.card-geral h2,
+.metric-view h2,
+.lateral-card h2 {
+    color: var(--texto);
+    font-size: clamp(13px, 2.3vh, 17px);
+    font-weight: 600;
+}
+
+.card-geral h2 {
+    margin-bottom: clamp(5px, 1.2vh, 12px);
+}
+
+.lista-metricas {
+    display: grid;
+    gap: clamp(3px, .9vh, 8px);
+}
+
+.linha-metrica {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    padding: clamp(3px, .85vh, 8px) clamp(5px, .9vw, 10px);
+    background: #0d1526;
+    border: 1px solid transparent;
+    border-radius: 8px;
+}
+
+.linha-metrica-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1px 8px;
+    overflow-wrap: anywhere;
+}
+
+.linha-metrica-info span {
+    display: block;
+    color: var(--texto-secundario);
+    font-size: 11px;
+}
+
+.linha-metrica-info b {
+    display: block;
+    color: var(--texto);
+    font-size: clamp(12px, 2vh, 15px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.tag-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 2px 5px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+.tag-status.alerta {
+    color: var(--alerta);
+    background: rgba(255, 194, 34, .11);
+    border: 1px solid rgba(255, 194, 34, .2);
+}
+
+.tag-status.critico {
+    color: var(--critico);
+    background: rgba(248, 113, 113, .11);
+    border: 1px solid rgba(248, 113, 113, .2);
+}
+
+.metric-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.metric-view-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.valor-destaque {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    text-align: center;
+    font: 700 clamp(26px, 6.5vh, 52px)/1 var(--fonte-titulo);
+    color: var(--texto);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.valor-destaque.alerta { color: var(--alerta); }
+.valor-destaque.critico { color: var(--critico); }
+
+.regua-wrapper {
+    flex: 0 0 auto;
+}
+
+.regua {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--borda);
+}
+
+.regua-marcador {
+    position: absolute;
+    top: 50%;
+    width: 4px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px rgba(9, 13, 22, .7);
+}
+
+.regua-limite {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(9, 13, 22, .65);
+    transform: translateX(-50%);
+}
+
+.regua-marcador {
+    z-index: 1;
+}
+
+.regua-legendas {
+    display: grid;
+    gap: 3px;
+    margin-top: 6px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+.regua-extremos,
+.regua-limites {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+.regua-legendas span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.regua-extremos span:last-child,
+.regua-limites span:last-child {
+    text-align: right;
+}
+
+.regua-legendas .alerta { color: var(--alerta); }
+.regua-legendas .critico { color: var(--critico); }
+
+.grafico-mini {
+    position: relative;
+    flex: 1;
+    min-height: 112px;
+}
+
+.grafico-mini canvas {
+    position: absolute;
+    inset: 0;
+}
+
+.lateral-card {
+    padding: var(--espaco-diagnostico);
+    display: flex;
+    flex-direction: column;
+}
+
+.lateral-card h2 {
+    margin-bottom: clamp(4px, 1.2vh, 12px);
+}
+
+.ranking-tabela {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.ranking-tabela th {
+    padding: 0 3px 4px;
+    color: var(--texto-secundario);
+    font-weight: 500;
+    text-align: left;
+}
+
+.ranking-tabela td {
+    padding: clamp(3px, .9vh, 8px) 3px;
+    border-top: 1px solid var(--borda);
+    color: var(--texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.ranking-tabela th,
+.ranking-tabela td {
+    overflow-wrap: anywhere;
+}
+
+.ranking-tabela th:first-child,
+.ranking-tabela td:first-child {
+    width: 7%;
+    text-align: center;
+}
+
+.ranking-tabela th:nth-child(2) {
+    width: 15%;
+}
+
+.ranking-tabela th:nth-last-child(-n+2),
+.ranking-tabela td:nth-last-child(-n+2) {
+    width: 15%;
+    text-align: right;
+}
+
+.lateral-card:has(#processosZumbis) h2 {
+    margin-bottom: 0;
+}
+
+.kpi-lateral-conteudo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kpi-lateral-valor {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    text-align: center;
+    font: 700 clamp(22px, 5.7vh, 48px)/1 var(--fonte-titulo);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.kpi-lateral-subtexto {
+    margin-top: 8px;
+    color: var(--texto-secundario);
+    text-align: center;
+    font-size: 11px;
+}
+
+.componente-problema {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.componente-problema strong {
+    font: 700 clamp(20px, 4.5vh, 38px)/1 var(--fonte-titulo);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.componente-problema span {
+    margin-top: 4px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+}
+
+.estado-vazio,
+.estado-erro {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.estado-erro { color: var(--critico); }
+
+.carregando {
+    pointer-events: none;
+}
+
+@media (max-width: 760px) {
+    .pagina-diagnostico .navbar-conteudo {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .pagina-diagnostico .botoes-dashboards {
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .pagina-diagnostico .botoes-nav {
+        width: auto;
+    }
+
+    .pagina-diagnostico .logo {
+        gap: 4px;
+        font-size: 22px;
+    }
+
+    .pagina-diagnostico .logo-imagem {
+        width: 28px;
+        height: 28px;
+        flex-basis: 28px;
+    }
+
+    .kajio-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kajio-lateral {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+    }
+
+    .lateral-card:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .pagina-diagnostico .botao-nav,
+    .metric-tabs button {
+        flex: 0 1 auto;
+        font-size: 10px;
+        padding: 5px;
+    }
+
+    .linha-metrica-info {
+        flex-basis: 65px;
+    }
+
+    .kajio-identificacao h1 {
+        font-size: 18px;
+    }
+
+    .valor-destaque {
+        font-size: 28px;
+    }
+}
+
+.kpi-lateral-valor.alerta { color: var(--alerta); }
+.kpi-lateral-valor.critico { color: var(--critico); }
