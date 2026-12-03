@@ -86,6 +86,10 @@ METRICAS = {
 }
 FILTRO_METRICAS = "(l.fk_componente, l.fk_metrica) IN ((1,1), (2,1), (2,4), (3,5))"
 
+# Mesmos servidores da dashboard (dashboardLaraModel.js): servidor novo só entra se colocar aqui
+MEUS_SERVIDORES = ["matching-engine-01", "market-data-01"]
+FILTRO_SERVIDORES = "s.hostname IN (" + ", ".join("'" + h + "'" for h in MEUS_SERVIDORES) + ")"
+
 
 COR_NAVY = "#0b111e"          # fundo da capa e do cabeçalho
 COR_NAVY_2 = "#111a2d"        # painel lateral da capa
@@ -100,7 +104,7 @@ COR_ANOMALIA = "#e11d48"
 INTERVALO_EPISODIO = timedelta(minutes=5)
 
 
-SQL_SERVIDORES = "SELECT id_servidor, hostname FROM servidor WHERE fk_empresa = %s ORDER BY hostname"
+SQL_SERVIDORES = f"SELECT id_servidor, hostname FROM servidor s WHERE fk_empresa = %s AND {FILTRO_SERVIDORES} ORDER BY hostname"
 
 # Baseline: os 7 dias ANTES do período 
 SQL_BASELINE = f"""
@@ -109,6 +113,7 @@ SQL_BASELINE = f"""
     FROM leitura l
     JOIN servidor s ON s.id_servidor = l.fk_servidor
     WHERE s.fk_empresa = %s
+      AND {FILTRO_SERVIDORES}
       AND {FILTRO_METRICAS}
       AND l.dia_hora <  NOW() - INTERVAL %s HOUR
       AND l.dia_hora >= NOW() - INTERVAL %s HOUR - INTERVAL 7 DAY
@@ -120,6 +125,7 @@ SQL_LEITURAS = f"""
     FROM leitura l
     JOIN servidor s ON s.id_servidor = l.fk_servidor
     WHERE s.fk_empresa = %s
+      AND {FILTRO_SERVIDORES}
       AND {FILTRO_METRICAS}
       AND l.dia_hora >= NOW() - INTERVAL %s HOUR
     ORDER BY l.dia_hora, l.id_leitura
