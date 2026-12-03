@@ -34,7 +34,7 @@
                 <a href="dashboard-preditiva.html" class="botao-nav">Sistema preditivo</a>
                 <a href="dash-marcela.html" class="botao-nav">Disponibilidade de Servidores</a>
                 <a href="dash-lara.html" class="botao-nav">Detecção de Anomalias</a>
-                <a href="dash-jonas.html" class="botao-nav">Gateway de Ordens</a>
+                <a href="dash-jonas.html" class="botao-nav ativo" aria-current="page">Gateway</a>
             </nav>
 
             <div class="botoes-nav">
@@ -60,16 +60,14 @@
                 <div class="controle-campo">
                     <label for="selectServidor">Servidor Gateway</label>
                     <select id="selectServidor" aria-label="Selecionar servidor Gateway">
-                        <option value="1">GW-B3-SP-01 (Principal)</option>
-                        <option value="2">GW-B3-SP-02 (Contingência)</option>
-                        <option value="3">GW-NY-01 (Cross-Connect)</option>
+                        <option value="">Carregando servidores...</option>
                     </select>
                 </div>
 
                 <div class="jonas-meta-info">
                     <span class="pulso-live" aria-hidden="true"></span>
-                    <span>Atualizado: <time id="ultimaAtualizacao">--:--:--</time></span>
-                    <span class="badge-modo" id="badgeModo">Template</span>
+                    <span>Atualizado: <time id="ultimaAtualizacao">--:--:--.---</time></span>
+                    <span class="badge-modo" id="badgeModo">Conectando...</span>
                 </div>
             </div>
         </section>
@@ -83,8 +81,8 @@
                 </div>
                 <strong class="kpi-valor" id="kpiLatencia">-- ms</strong>
                 <div class="kpi-rodape">
-                    <span>Meta operacional</span>
-                    <span>&lt; 1.50 ms</span>
+                    <span>SLA &lt; 1.50 ms</span>
+                    <span id="kpiLatenciaP99">P99: -- ms</span>
                 </div>
             </article>
 
@@ -97,28 +95,32 @@
                 <div class="barra-progresso" aria-hidden="true">
                     <div class="barra-progresso-preenchimento" id="barraSoftIrq"></div>
                 </div>
+                <div class="kpi-rodape">
+                    <span id="kpiThroughput">Throughput: -- msgs/s</span>
+                    <span id="kpiRejeicoes">Rejeições: 0</span>
+                </div>
             </article>
 
             <article class="jonas-kpi-card">
                 <div class="kpi-cabecalho">
                     <span class="kpi-rotulo">Slippage Estimado</span>
-                    <span class="kpi-pill alerta" id="pillSlippage">Janela atual</span>
+                    <span class="kpi-pill alerta" id="pillSlippage">Custo por atraso</span>
                 </div>
                 <strong class="kpi-valor" id="kpiSlippage">R$ --</strong>
                 <div class="kpi-rodape">
-                    <span>Acumulado (20 leituras)</span>
+                    <span>Acumulado (60 leituras)</span>
                     <span id="slippageAcumulado">R$ --</span>
                 </div>
             </article>
 
-            <article class="jonas-kpi-card">
+            <article class="jonas-kpi-card" id="cardEstadoGateway">
                 <div class="kpi-cabecalho">
                     <span class="kpi-rotulo">Estado do Gateway</span>
-                    <span class="kpi-pill normal" id="pillEstado">Operacional</span>
+                    <span class="kpi-pill normal" id="pillEstado">OPERACIONAL</span>
                 </div>
-                <strong class="kpi-valor" id="kpiEstado">Normal</strong>
+                <strong class="kpi-valor" id="kpiEstado">OPERACIONAL</strong>
                 <div class="kpi-rodape">
-                    <span>Ocorrências em alerta</span>
+                    <span>Incidentes na janela</span>
                     <span id="qtdAlertas">0</span>
                 </div>
             </article>
@@ -130,29 +132,34 @@
             <article class="jonas-card flex-1">
                 <div class="card-cabecalho">
                     <div>
-                        <h2>Latência de Fila &amp; SoftIRQ</h2>
-                        <p>Correlação entre interrupções de rede no kernel e atraso na fila de pacotes</p>
+                        <h2>Correlação Latência × SoftIRQ</h2>
+                        <p>Dispersão das últimas 60 leituras (1 min) com limiares de SLA e Kernel</p>
                     </div>
 
-                    <div class="filtro-grupo" role="group" aria-label="Filtro de métrica do gráfico">
-                        <button type="button" class="filtro-btn" data-metrica="ambos" aria-pressed="true">Ambos</button>
-                        <button type="button" class="filtro-btn" data-metrica="latencia" aria-pressed="false">Latência</button>
-                        <button type="button" class="filtro-btn" data-metrica="softirq" aria-pressed="false">SoftIRQ</button>
+                    <div class="jonas-meta-info" aria-label="Legenda dos pontos">
+                        <span style="display:inline-flex;align-items:center;gap:5px;">
+                            <span style="width:8px;height:8px;border-radius:50%;background:rgba(16,185,129,0.85);"></span>
+                            Operacional
+                        </span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;">
+                            <span style="width:9px;height:9px;border-radius:50%;background:#EF4444;box-shadow:0 0 6px rgba(239,68,68,0.8);"></span>
+                            Incidente
+                        </span>
                     </div>
                 </div>
 
                 <div class="grafico-area">
-                    <canvas id="graficoRede" aria-label="Gráfico de Latência de Fila e SoftIRQ"></canvas>
+                    <canvas id="graficoDispersao" aria-label="Gráfico de Dispersão entre SoftIRQ e Latência de Fila"></canvas>
                 </div>
 
                 <div class="resumo-metricas">
                     <div class="resumo-item">
-                        <span>Latência Média</span>
-                        <strong id="resumoLatenciaMedia">-- ms</strong>
+                        <span>P95 Latência</span>
+                        <strong id="resumoLatenciaP95">-- ms</strong>
                     </div>
                     <div class="resumo-item">
-                        <span>Pico de Latência</span>
-                        <strong id="resumoLatenciaPico">-- ms</strong>
+                        <span>P99 Latência</span>
+                        <strong id="resumoLatenciaP99">-- ms</strong>
                     </div>
                     <div class="resumo-item">
                         <span>SoftIRQ Médio</span>
@@ -225,21 +232,98 @@
 
     </main>
 
-    <script>
+<script>
+        const SLA_LATENCIA_MS = 1.50;
+        const LIMITE_SOFTIRQ_PCT = 70;
+
         const selectServidor = document.getElementById('selectServidor');
         const tabelaLeituras = document.getElementById('tabelaLeituras');
         const badgeModo = document.getElementById('badgeModo');
+        const idUsuario = sessionStorage.ID_USUARIO;
 
         let leiturasAtuais = [];
-        let metricaAtiva = 'ambos';
-        let chartRede = null;
+        let chartDispersao = null;
         let chartSlippage = null;
+        let ultimoIdLeitura = null;
+        let ultimoServidorId = null;
+        let requisicaoEmAndamento = false;
 
         const STATUS_MAP = {
-            1: { texto: 'Normal', classe: 'normal' },
-            2: { texto: 'Alerta', classe: 'alerta' },
-            3: { texto: 'Crítico', classe: 'critico' }
+            1: { texto: 'OPERACIONAL', classe: 'normal' },
+            2: { texto: 'DEGRADADO', classe: 'alerta' },
+            3: { texto: 'CRÍTICO', classe: 'critico' }
         };
+
+        // Plugin de guias tracejadas (SLA horizontal 1.50 ms + Kernel vertical 70%)
+        const quadranteCrosshairPlugin = {
+            id: 'quadranteCrosshair',
+            afterDatasetsDraw(chart, args, opts) {
+                if (!opts || !opts.habilitado) return;
+                const { ctx, chartArea, scales } = chart;
+                const xScale = scales.x;
+                const yScale = scales.y;
+                if (!xScale || !yScale || !chartArea) return;
+
+                ctx.save();
+                ctx.setLineDash([6, 4]);
+                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+                ctx.font = '600 10px Inter, sans-serif';
+
+                // Linha horizontal SLA 1.50 ms
+                const ySla = yScale.getPixelForValue(SLA_LATENCIA_MS);
+                if (ySla >= chartArea.top && ySla <= chartArea.bottom) {
+                    ctx.beginPath();
+                    ctx.moveTo(chartArea.left, ySla);
+                    ctx.lineTo(chartArea.right, ySla);
+                    ctx.stroke();
+
+                    ctx.textAlign = 'left';
+                    ctx.fillText('SLA MÁXIMO (1.50 ms)', chartArea.left + 6, ySla - 5);
+                }
+
+                // Linha vertical Limite Kernel 70%
+                const xKernel = xScale.getPixelForValue(LIMITE_SOFTIRQ_PCT);
+                if (xKernel >= chartArea.left && xKernel <= chartArea.right) {
+                    ctx.beginPath();
+                    ctx.moveTo(xKernel, chartArea.top);
+                    ctx.lineTo(xKernel, chartArea.bottom);
+                    ctx.stroke();
+
+                    ctx.textAlign = 'right';
+                    ctx.fillText('LIMITE KERNEL (70%)', xKernel - 6, chartArea.top + 14);
+                }
+
+                ctx.restore();
+            }
+        };
+
+        // Plugin para aura/brilho local apenas nos pontos de incidente do Scatter Plot
+        const incidenteGlowPlugin = {
+            id: 'incidenteGlow',
+            beforeDatasetsDraw(chart, args, opts) {
+                if (!opts || !opts.habilitado) return;
+                const meta = chart.getDatasetMeta(0);
+                const dataset = chart.data.datasets[0];
+                if (!meta || !dataset) return;
+
+                const { ctx } = chart;
+                ctx.save();
+                dataset.data.forEach((ponto, idx) => {
+                    if (!ponto.incidente) return;
+                    const el = meta.data[idx];
+                    if (!el) return;
+                    ctx.beginPath();
+                    ctx.arc(el.x, el.y, 11, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+                    ctx.fill();
+                });
+                ctx.restore();
+            }
+        };
+
+        Chart.register(quadranteCrosshairPlugin, incidenteGlowPlugin);
 
         function formatarMoeda(valor) {
             return Number(valor || 0).toLocaleString('pt-BR', {
@@ -248,97 +332,189 @@
             });
         }
 
-        function gerarDadosTemplate(idServidor) {
-            const base = Number(idServidor) || 1;
-            const agora = new Date();
-            const lista = [];
-
-            for (let i = 19; i >= 0; i--) {
-                const t = new Date(agora.getTime() - i * 15000);
-                const momento = t.toTimeString().slice(0, 8);
-
-                const pico = (i === 5 || i === 6) ? 1.15 : 0;
-                const latencia = Number((0.68 + base * 0.14 + Math.sin(i * 0.65) * 0.22 + pico).toFixed(2));
-                const softIrq = Number((18 + base * 3.5 + Math.cos(i * 0.5) * 6.5 + (pico > 0 ? 21 : 0)).toFixed(1));
-                const slippage = Number((latencia * 42.5 + (softIrq > 35 ? 65 : 12)).toFixed(2));
-
-                let fkAlerta = 1;
-                if (latencia >= 1.8 || softIrq >= 45) fkAlerta = 3;
-                else if (latencia >= 1.3 || softIrq >= 32) fkAlerta = 2;
-
-                lista.push({
-                    momento,
-                    latencia_fila_ms: latencia,
-                    soft_irq_pct: softIrq,
-                    slippage_estimado_rs: slippage,
-                    fk_alerta: fkAlerta
-                });
+        function formatarThroughput(valor) {
+            const num = Number(valor || 0);
+            if (num >= 1000) {
+                return `${(num / 1000).toFixed(1)}k msgs/s`;
             }
+            return `${num.toLocaleString('pt-BR')} msgs/s`;
+        }
 
-            return lista;
+        function formatarHorarioHFT(momento) {
+            const raw = String(momento || '').trim();
+            if (!raw) return '--:--:--.---';
+            if (/^\d{2}:\d{2}:\d{2}\.\d{3}$/.test(raw)) return raw;
+            if (/^\d{2}:\d{2}:\d{2}$/.test(raw)) return `${raw}.000`;
+            const match = raw.match(/(\d{2}:\d{2}:\d{2})(?:\.(\d+))?/);
+            if (match) {
+                const ms = (match[2] || '000').slice(0, 3).padEnd(3, '0');
+                return `${match[1]}.${ms}`;
+            }
+            return raw;
+        }
+
+        function calcularPercentil(valores, p) {
+            if (!valores.length) return 0;
+            const ordenados = valores.slice().sort((a, b) => a - b);
+            const idx = Math.ceil((p / 100) * ordenados.length) - 1;
+            const seguro = Math.max(0, Math.min(ordenados.length - 1, idx));
+            return ordenados[seguro];
+        }
+
+        function isIncidente(leitura) {
+            const latencia = Number(leitura.latencia || 0);
+            const softIrq = Number(leitura.softIRQ || 0);
+            return latencia > SLA_LATENCIA_MS || softIrq > LIMITE_SOFTIRQ_PCT;
+        }
+
+        function contarIncidentesConsecutivos(leituras) {
+            let consecutivos = 0;
+            for (let i = leituras.length - 1; i >= 0; i--) {
+                if (isIncidente(leituras[i])) {
+                    consecutivos++;
+                } else {
+                    break;
+                }
+            }
+            return consecutivos;
         }
 
         async function carregarServidores() {
-            try {
-                const resp = await fetch('/baseline/servidores');
-                if (!resp.ok) return;
-                const servidores = await resp.json();
-                if (!Array.isArray(servidores) || servidores.length === 0) return;
+            const url = (idUsuario && idUsuario !== "undefined")
+                ? `/dashboardJonas/servidores/${idUsuario}`
+                : '/dashboardJonas/servidores';
 
-                selectServidor.innerHTML = servidores.map(srv => {
-                    const id = srv.id_servidor ?? srv.idServidor ?? srv.id;
-                    const nome = srv.nome ?? srv.hostname ?? `Servidor #${id}`;
-                    return `<option value="${id}">${nome}</option>`;
-                }).join('');
-            } catch (_) {
-                // Mantém as opções padrão do template se o endpoint não estiver disponível
+            try {
+                const resp = await fetch(url);
+                if (resp.status === 204) {
+                    selectServidor.innerHTML = '<option value="">Nenhum servidor ativo</option>';
+                    return;
+                }
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+                const servidores = await resp.json();
+                if (!Array.isArray(servidores) || servidores.length === 0) {
+                    selectServidor.innerHTML = '<option value="">Nenhum servidor ativo</option>';
+                    return;
+                }
+
+                selectServidor.innerHTML = servidores.map(srv =>
+                    `<option value="${srv.id_servidor}">${srv.hostname}</option>`
+                ).join('');
+
+                // Seleciona automaticamente o Servidor 3 (Gateway B3) se ele existir na lista
+                if (servidores.some(srv => Number(srv.id_servidor) === 3)) {
+                    selectServidor.value = "3";
+                }
+            } catch (erro) {
+                console.error('Erro ao carregar servidores:', erro);
+                selectServidor.innerHTML = '<option value="">Erro ao carregar servidores</option>';
+                badgeModo.textContent = 'Offline';
             }
         }
 
         async function carregarLeituras() {
-            const idServidor = selectServidor.value || 1;
-            let usouApi = false;
+            const idServidor = selectServidor.value;
+            if (!idServidor || requisicaoEmAndamento) return;
 
+            requisicaoEmAndamento = true;
             try {
                 const resp = await fetch(`/dashboardJonas/gateway/${idServidor}`);
-                if (resp.status === 200) {
-                    const dados = await resp.json();
-                    if (Array.isArray(dados) && dados.length > 0) {
-                        // A query retorna ORDER BY id_leitura DESC; invertemos para ordem cronológica nos gráficos
-                        leiturasAtuais = dados.slice().reverse();
-                        usouApi = true;
+
+                if (resp.status === 204) {
+                    badgeModo.textContent = 'Sem leituras';
+                    if (leiturasAtuais.length > 0 || ultimoServidorId !== idServidor) {
+                        leiturasAtuais = [];
+                        ultimoIdLeitura = null;
+                        ultimoServidorId = idServidor;
+                        limparDashboard('Nenhuma captura encontrada para este servidor.');
                     }
+                    return;
                 }
-            } catch (_) {
-                usouApi = false;
-            }
 
-            if (!usouApi) {
-                leiturasAtuais = gerarDadosTemplate(idServidor);
-                badgeModo.textContent = 'Template';
-            } else {
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+                const dados = await resp.json();
+                if (!Array.isArray(dados) || dados.length === 0) return;
+
+                // Inverte para exibir em ordem cronológica nos gráficos (janela móvel de 60 leituras)
+                const ordenadas = dados.slice().reverse().slice(-60);
+                const novaUltima = ordenadas[ordenadas.length - 1];
+                const mudouServidor = ultimoServidorId !== idServidor;
+                const houveNovaCaptura = novaUltima.id_leitura !== ultimoIdLeitura;
+
                 badgeModo.textContent = 'Ao vivo';
-            }
 
-            atualizarDashboard();
+                if (mudouServidor || houveNovaCaptura) {
+                    leiturasAtuais = ordenadas;
+                    ultimoIdLeitura = novaUltima.id_leitura;
+                    ultimoServidorId = idServidor;
+                    atualizarDashboard();
+                }
+            } catch (erro) {
+                console.error('Erro ao buscar leituras do Gateway:', erro);
+                badgeModo.textContent = 'Offline';
+            } finally {
+                requisicaoEmAndamento = false;
+            }
+        }
+
+        function limparDashboard(mensagemTabela) {
+            document.getElementById('ultimaAtualizacao').textContent = '--:--:--.---';
+            document.getElementById('kpiLatencia').textContent = '-- ms';
+            document.getElementById('kpiLatenciaP99').textContent = 'P99: -- ms';
+            document.getElementById('kpiSoftIrq').textContent = '--%';
+            document.getElementById('barraSoftIrq').style.width = '0%';
+            document.getElementById('kpiThroughput').textContent = 'Throughput: -- msgs/s';
+            document.getElementById('kpiRejeicoes').textContent = 'Rejeições: 0';
+            document.getElementById('kpiSlippage').textContent = 'R$ --';
+            document.getElementById('slippageAcumulado').textContent = 'R$ --';
+            document.getElementById('kpiEstado').textContent = '--';
+            document.getElementById('qtdAlertas').textContent = '0';
+
+            document.getElementById('resumoLatenciaP95').textContent = '-- ms';
+            document.getElementById('resumoLatenciaP99').textContent = '-- ms';
+            document.getElementById('resumoSoftIrqMedio').textContent = '--%';
+            document.getElementById('resumoSlippageMedio').textContent = 'R$ --';
+            document.getElementById('resumoSlippagePico').textContent = 'R$ --';
+            document.getElementById('resumoSlippageTotal').textContent = 'R$ --';
+
+            if (chartDispersao) { chartDispersao.destroy(); chartDispersao = null; }
+            if (chartSlippage) { chartSlippage.destroy(); chartSlippage = null; }
+
+            tabelaLeituras.innerHTML = `<tr><td colspan="5">${mensagemTabela}</td></tr>`;
         }
 
         function atualizarDashboard() {
             if (!leiturasAtuais.length) return;
 
             const ultima = leiturasAtuais[leiturasAtuais.length - 1];
-            const statusAtual = STATUS_MAP[ultima.fk_alerta] || STATUS_MAP[1];
+            const latenciaAtual = Number(ultima.latencia || 0);
+            const softIrqAtual = Number(ultima.softIRQ || 0);
 
-            document.getElementById('ultimaAtualizacao').textContent = ultima.momento || '--:--:--';
+            document.getElementById('ultimaAtualizacao').textContent = formatarHorarioHFT(ultima.hora);
+
+            const latencias = leiturasAtuais.map(l => Number(l.latencia || 0));
+            const softIrqs = leiturasAtuais.map(l => Number(l.softIRQ || 0));
+            const slippages = leiturasAtuais.map(l => Number(l.slippage || 0));
+
+            const p95 = ultima.p95 !== undefined && ultima.p95 !== null
+                ? Number(ultima.p95)
+                : calcularPercentil(latencias, 95);
+            const p99 = ultima.p99 !== undefined && ultima.p99 !== null
+                ? Number(ultima.p99)
+                : calcularPercentil(latencias, 99);
+            const media = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+            const maximo = arr => arr.length ? Math.max(...arr) : 0;
 
             // KPI 1: Latência
-            const latenciaAtual = Number(ultima.latencia_fila_ms || 0);
             document.getElementById('kpiLatencia').textContent = `${latenciaAtual.toFixed(2)} ms`;
+            document.getElementById('kpiLatenciaP99').textContent = `P99: ${p99.toFixed(2)} ms`;
             const pillLatencia = document.getElementById('pillLatencia');
-            if (latenciaAtual >= 1.8) {
-                pillLatencia.textContent = 'Crítico';
+            if (latenciaAtual > SLA_LATENCIA_MS) {
+                pillLatencia.textContent = 'CRÍTICO';
                 pillLatencia.className = 'kpi-pill critico';
-            } else if (latenciaAtual >= 1.3) {
+            } else if (latenciaAtual >= 1.20) {
                 pillLatencia.textContent = 'Atenção';
                 pillLatencia.className = 'kpi-pill alerta';
             } else {
@@ -346,18 +522,19 @@
                 pillLatencia.className = 'kpi-pill normal';
             }
 
-            // KPI 2: SoftIRQ
-            const softIrqAtual = Number(ultima.soft_irq_pct || 0);
+            // KPI 2: SoftIRQ + Throughput / Rejeições
             document.getElementById('kpiSoftIrq').textContent = `${softIrqAtual.toFixed(1)}%`;
+            document.getElementById('kpiThroughput').textContent = `Throughput: ${formatarThroughput(ultima.throughput)}`;
+            document.getElementById('kpiRejeicoes').textContent = `Rejeições: ${Number(ultima.rejeicoes || 0)}`;
             const barraSoftIrq = document.getElementById('barraSoftIrq');
             const pillSoftIrq = document.getElementById('pillSoftIrq');
             barraSoftIrq.style.width = `${Math.min(softIrqAtual, 100)}%`;
 
-            if (softIrqAtual >= 45) {
+            if (softIrqAtual > LIMITE_SOFTIRQ_PCT) {
                 barraSoftIrq.style.background = 'var(--critico)';
-                pillSoftIrq.textContent = 'Saturado';
+                pillSoftIrq.textContent = 'CRÍTICO';
                 pillSoftIrq.className = 'kpi-pill critico';
-            } else if (softIrqAtual >= 32) {
+            } else if (softIrqAtual >= 45) {
                 barraSoftIrq.style.background = 'var(--alerta)';
                 pillSoftIrq.textContent = 'Elevado';
                 pillSoftIrq.className = 'kpi-pill alerta';
@@ -368,104 +545,154 @@
             }
 
             // KPI 3: Slippage
-            const slippageAtual = Number(ultima.slippage_estimado_rs || 0);
-            const totalSlippage = leiturasAtuais.reduce((acc, item) => acc + Number(item.slippage_estimado_rs || 0), 0);
+            const slippageAtual = Number(ultima.slippage || 0);
+            const totalSlippage = slippages.reduce((acc, v) => acc + v, 0);
             document.getElementById('kpiSlippage').textContent = formatarMoeda(slippageAtual);
             document.getElementById('slippageAcumulado').textContent = formatarMoeda(totalSlippage);
 
-            // KPI 4: Estado
-            const qtdAlertas = leiturasAtuais.filter(item => Number(item.fk_alerta) > 1).length;
-            document.getElementById('kpiEstado').textContent = statusAtual.texto;
-            document.getElementById('qtdAlertas').textContent = qtdAlertas;
+            // KPI 4: Estado do Gateway (Sincronizado com a última leitura)
+            const incidentes = leiturasAtuais.filter(isIncidente).length;
+            const estadoElem = document.getElementById('kpiEstado');
             const pillEstado = document.getElementById('pillEstado');
-            pillEstado.textContent = statusAtual.texto;
-            pillEstado.className = `kpi-pill ${statusAtual.classe}`;
+            document.getElementById('qtdAlertas').textContent = incidentes;
+
+            if (latenciaAtual > SLA_LATENCIA_MS || softIrqAtual > LIMITE_SOFTIRQ_PCT || Number(ultima.alerta) === 3) {
+                estadoElem.textContent = 'CRÍTICO';
+                pillEstado.textContent = 'CRÍTICO';
+                pillEstado.className = 'kpi-pill critico';
+            } else if (latenciaAtual >= 1.20 || softIrqAtual >= 45 || Number(ultima.alerta) === 2) {
+                estadoElem.textContent = 'DEGRADADO';
+                pillEstado.textContent = 'DEGRADADO';
+                pillEstado.className = 'kpi-pill alerta';
+            } else {
+                estadoElem.textContent = 'OPERACIONAL';
+                pillEstado.textContent = 'OPERACIONAL';
+                pillEstado.className = 'kpi-pill normal';
+            }
 
             // Resumos dos gráficos
-            const latencias = leiturasAtuais.map(l => Number(l.latencia_fila_ms || 0));
-            const softIrqs = leiturasAtuais.map(l => Number(l.soft_irq_pct || 0));
-            const slippages = leiturasAtuais.map(l => Number(l.slippage_estimado_rs || 0));
-
-            const media = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
-
-            document.getElementById('resumoLatenciaMedia').textContent = `${media(latencias).toFixed(2)} ms`;
-            document.getElementById('resumoLatenciaPico').textContent = `${Math.max(...latencias).toFixed(2)} ms`;
+            document.getElementById('resumoLatenciaP95').textContent = `${p95.toFixed(2)} ms`;
+            document.getElementById('resumoLatenciaP99').textContent = `${p99.toFixed(2)} ms`;
             document.getElementById('resumoSoftIrqMedio').textContent = `${media(softIrqs).toFixed(1)}%`;
 
             document.getElementById('resumoSlippageMedio').textContent = formatarMoeda(media(slippages));
-            document.getElementById('resumoSlippagePico').textContent = formatarMoeda(Math.max(...slippages));
+            document.getElementById('resumoSlippagePico').textContent = formatarMoeda(maximo(slippages));
             document.getElementById('resumoSlippageTotal').textContent = formatarMoeda(totalSlippage);
 
-            renderizarGraficoRede();
+            renderizarGraficoDispersao();
             renderizarGraficoSlippage();
             renderizarTabela();
         }
 
-        function renderizarGraficoRede() {
-            const ctx = document.getElementById('graficoRede').getContext('2d');
-            const labels = leiturasAtuais.map(l => l.momento);
+        function renderizarGraficoDispersao() {
+            const janela = leiturasAtuais.slice(-60);
+            const pontos = janela.map(l => {
+                const soft = Number(l.softIRQ || 0);
+                const lat = Number(l.latencia || 0);
+                const slip = Number(l.slippage || 0);
+                const incidente = lat > SLA_LATENCIA_MS || soft > LIMITE_SOFTIRQ_PCT;
+                return {
+                    x: soft,
+                    y: lat,
+                    slippage: slip,
+                    hora: formatarHorarioHFT(l.hora),
+                    incidente
+                };
+            });
 
-            const datasets = [];
-            if (metricaAtiva === 'ambos' || metricaAtiva === 'latencia') {
-                datasets.push({
-                    label: 'Latência de Fila (ms)',
-                    data: leiturasAtuais.map(l => Number(l.latencia_fila_ms)),
-                    borderColor: '#68dda8',
-                    backgroundColor: 'rgba(104, 221, 168, 0.14)',
-                    borderWidth: 2,
-                    tension: 0.35,
-                    fill: true,
-                    pointRadius: 2.5,
-                    yAxisID: 'yLatencia'
-                });
+            const cores = pontos.map(p => p.incidente ? '#EF4444' : 'rgba(16, 185, 129, 0.7)');
+            const raios = pontos.map(p => p.incidente ? 7 : 4);
+
+            if (chartDispersao) {
+                chartDispersao.data.datasets[0].data = pontos;
+                chartDispersao.data.datasets[0].backgroundColor = cores;
+                chartDispersao.data.datasets[0].borderColor = cores;
+                chartDispersao.data.datasets[0].pointRadius = raios;
+                chartDispersao.update();
+                return;
             }
 
-            if (metricaAtiva === 'ambos' || metricaAtiva === 'softirq') {
-                datasets.push({
-                    label: 'SoftIRQ (%)',
-                    data: leiturasAtuais.map(l => Number(l.soft_irq_pct)),
-                    borderColor: '#829bc2',
-                    backgroundColor: 'rgba(130, 155, 194, 0.12)',
-                    borderWidth: 2,
-                    tension: 0.35,
-                    fill: metricaAtiva === 'softirq',
-                    pointRadius: 2.5,
-                    yAxisID: 'ySoftIrq'
-                });
-            }
-
-            if (chartRede) chartRede.destroy();
-
-            chartRede = new Chart(ctx, {
-                type: 'line',
-                data: { labels, datasets },
+            const ctx = document.getElementById('graficoDispersao').getContext('2d');
+            chartDispersao = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Leituras Gateway',
+                        data: pontos,
+                        backgroundColor: cores,
+                        borderColor: cores,
+                        borderWidth: 1,
+                        pointRadius: raios,
+                        pointHoverRadius: 8
+                    }]
+                },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
+                    parsing: false,
+                    animation: {
+                        duration: 750,
+                        easing: 'easeOutQuart'
+                    },
+                    transitions: {
+                        active: {
+                            animation: {
+                                duration: 500
+                            }
+                        }
+                    },
+                    interaction: { mode: 'nearest', intersect: true },
                     plugins: {
-                        legend: {
-                            labels: { color: '#94a3b8', boxWidth: 12, font: { family: 'Inter', size: 12 } }
+                        legend: { display: false },
+                        quadranteCrosshair: { habilitado: true },
+                        incidenteGlow: { habilitado: true },
+                        tooltip: {
+                            callbacks: {
+                                title: items => items.length ? `Leitura ${items[0].raw.hora}` : '',
+                                label: item => {
+                                    const p = item.raw;
+                                    return [
+                                        `SoftIRQ: ${p.x.toFixed(1)}%`,
+                                        `Latência: ${p.y.toFixed(2)} ms`,
+                                        `Slippage: ${formatarMoeda(p.slippage)}`
+                                    ];
+                                }
+                            }
                         }
                     },
                     scales: {
                         x: {
-                            ticks: { color: '#94a3b8', maxTicksLimit: 8 },
+                            min: 0,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'SoftIRQ (% CPU Rede)',
+                                color: '#94a3b8',
+                                font: { size: 11, weight: '600' }
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 10.5 },
+                                callback: v => `${v}%`
+                            },
                             grid: { color: 'rgba(148, 163, 184, 0.08)' }
                         },
-                        yLatencia: {
-                            type: 'linear',
-                            position: 'left',
-                            display: metricaAtiva !== 'softirq',
-                            ticks: { color: '#68dda8', callback: v => `${v} ms` },
+                        y: {
+                            min: 0,
+                            max: 4.5,
+                            title: {
+                                display: true,
+                                text: 'Latência Fila FIX (ms)',
+                                color: '#94a3b8',
+                                font: { size: 11, weight: '600' }
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                stepSize: 0.5,
+                                font: { size: 10.5 },
+                                callback: v => `${Number(v).toFixed(2)} ms`
+                            },
                             grid: { color: 'rgba(148, 163, 184, 0.08)' }
-                        },
-                        ySoftIrq: {
-                            type: 'linear',
-                            position: metricaAtiva === 'softirq' ? 'left' : 'right',
-                            display: metricaAtiva !== 'latencia',
-                            ticks: { color: '#829bc2', callback: v => `${v}%` },
-                            grid: { drawOnChartArea: metricaAtiva === 'softirq', color: 'rgba(148, 163, 184, 0.08)' }
                         }
                     }
                 }
@@ -473,17 +700,24 @@
         }
 
         function renderizarGraficoSlippage() {
-            const ctx = document.getElementById('graficoSlippage').getContext('2d');
-            const labels = leiturasAtuais.map(l => l.momento);
-            const valores = leiturasAtuais.map(l => Number(l.slippage_estimado_rs));
-            const cores = leiturasAtuais.map(l => {
-                if (Number(l.fk_alerta) === 3) return 'rgba(220, 38, 38, 0.78)';
-                if (Number(l.fk_alerta) === 2) return 'rgba(234, 179, 8, 0.78)';
-                return 'rgba(104, 221, 168, 0.72)';
+            const labels = leiturasAtuais.map(l => formatarHorarioHFT(l.hora));
+            const valores = leiturasAtuais.map(l => Number(l.slippage || 0));
+            // Paleta estritamente de alerta/custo (amarelo -> laranja -> vermelho), nunca verde
+            const cores = valores.map(v => {
+                if (v > 0.05) return 'rgba(239, 68, 68, 0.90)';   // Vermelho: perda elevada (> R$ 0,05)
+                if (v >= 0.02) return 'rgba(249, 115, 22, 0.85)'; // Laranja: perda moderada (R$ 0,02 a R$ 0,05)
+                return 'rgba(234, 179, 8, 0.78)';                 // Amarelo: custo residual (< R$ 0,02)
             });
 
-            if (chartSlippage) chartSlippage.destroy();
+            if (chartSlippage) {
+                chartSlippage.data.labels = labels;
+                chartSlippage.data.datasets[0].data = valores;
+                chartSlippage.data.datasets[0].backgroundColor = cores;
+                chartSlippage.update();
+                return;
+            }
 
+            const ctx = document.getElementById('graficoSlippage').getContext('2d');
             chartSlippage = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -492,22 +726,44 @@
                         label: 'Slippage (R$)',
                         data: valores,
                         backgroundColor: cores,
-                        borderRadius: 4
+                        borderRadius: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: {
+                        duration: 750,
+                        easing: 'easeOutQuart'
+                    },
+                    transitions: {
+                        active: {
+                            animation: {
+                                duration: 500
+                            }
+                        }
+                    },
+                    interaction: { mode: 'nearest', intersect: true },
                     plugins: {
-                        legend: { display: false }
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctxItem => `Slippage: ${formatarMoeda(ctxItem.raw)}`
+                            }
+                        }
                     },
                     scales: {
                         x: {
-                            ticks: { color: '#94a3b8', maxTicksLimit: 6 },
+                            ticks: { color: '#94a3b8', maxTicksLimit: 5, font: { size: 10 } },
                             grid: { display: false }
                         },
                         y: {
-                            ticks: { color: '#94a3b8', callback: v => `R$ ${v}` },
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 10.5 },
+                                callback: v => `R$ ${Number(v).toFixed(2)}`
+                            },
                             grid: { color: 'rgba(148, 163, 184, 0.08)' }
                         }
                     }
@@ -518,37 +774,33 @@
         function renderizarTabela() {
             const recentes = leiturasAtuais.slice(-4).reverse();
             tabelaLeituras.innerHTML = recentes.map(item => {
-                const st = STATUS_MAP[item.fk_alerta] || STATUS_MAP[1];
+                const incidente = isIncidente(item);
+                const st = incidente
+                    ? { texto: 'INCIDENTE', classe: 'critico' }
+                    : (STATUS_MAP[item.alerta] || STATUS_MAP[1]);
                 return `
-                    <tr>
-                        <td>${item.momento}</td>
-                        <td>${Number(item.latencia_fila_ms).toFixed(2)} ms</td>
-                        <td>${Number(item.soft_irq_pct).toFixed(1)}%</td>
-                        <td>${formatarMoeda(item.slippage_estimado_rs)}</td>
+                    <tr class="${incidente ? 'linha-incidente' : ''}">
+                        <td>${formatarHorarioHFT(item.hora)}</td>
+                        <td>${Number(item.latencia || 0).toFixed(2)} ms</td>
+                        <td>${Number(item.softIRQ || 0).toFixed(1)}%</td>
+                        <td>${formatarMoeda(item.slippage)}</td>
                         <td><span class="kpi-pill ${st.classe}">${st.texto}</span></td>
                     </tr>
                 `;
             }).join('');
         }
 
-        document.querySelectorAll('.filtro-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.filtro-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
-                btn.setAttribute('aria-pressed', 'true');
-                metricaAtiva = btn.dataset.metrica;
-                renderizarGraficoRede();
-            });
+        selectServidor.addEventListener('change', () => {
+            ultimoIdLeitura = null;
+            carregarLeituras();
         });
-
-        selectServidor.addEventListener('change', carregarLeituras);
 
         (async function iniciar() {
             await carregarServidores();
             await carregarLeituras();
-            setInterval(carregarLeituras, 15000);
+            setInterval(carregarLeituras, 1000);
         })();
     </script>
-
 </body>
 
 </html>

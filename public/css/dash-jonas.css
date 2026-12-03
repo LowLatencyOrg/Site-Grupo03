@@ -164,7 +164,6 @@ body.tela {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    transition: border-color 0.2s ease;
 }
 
 .jonas-kpi-card:hover {
@@ -181,6 +180,7 @@ body.tela {
 .kpi-rotulo {
     font-size: 11.5px;
     font-weight: 500;
+    line-height: 1.2;
     color: var(--texto-secundario);
 }
 
@@ -348,6 +348,46 @@ body.tela {
     width: 100%;
 }
 
+.graficos-empilhados {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.subgrafico-bloco {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    background: rgba(9, 13, 22, 0.42);
+    border: 1px solid rgba(30, 41, 59, 0.85);
+    border-radius: 8px;
+}
+
+.subgrafico-bloco.oculto {
+    display: none;
+}
+
+.subgrafico-titulo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--texto-secundario);
+}
+
+.subgrafico-sla {
+    font-size: 10.5px;
+    color: rgba(255, 77, 77, 0.9);
+    font-variant-numeric: tabular-nums;
+}
+
 .resumo-metricas {
     flex-shrink: 0;
     display: grid;
@@ -393,7 +433,7 @@ body.tela {
 .jonas-tabela {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -415,12 +455,33 @@ body.tela {
     white-space: nowrap;
 }
 
+.jonas-tabela td:nth-child(-n+4) {
+    font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+}
+
 .jonas-tabela tbody tr:hover {
     background: var(--card-hover);
 }
 
 .jonas-tabela tbody tr:last-child td {
     border-bottom: none;
+}
+
+.jonas-tabela tbody tr.linha-incidente {
+    background: rgba(255, 77, 77, 0.14);
+}
+
+.jonas-tabela tbody tr.linha-incidente td:first-child {
+    box-shadow: inset 3px 0 0 #ff4d4d;
+}
+
+.jonas-tabela tbody tr.linha-incidente td {
+    color: #fecaca;
+}
+
+.jonas-tabela tbody tr.linha-incidente:hover {
+    background: rgba(255, 77, 77, 0.22);
 }
 
 /* ==========================================================
