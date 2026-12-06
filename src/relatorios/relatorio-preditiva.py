@@ -616,25 +616,23 @@ def montar_blocks_slack(
     url_download_pdf: Optional[str] = None,
 ) -> list:
     em_risco = [r for r in relatorios if r.status_geral in ("CRÍTICO", "ALERTA")]
-    status_emoji = (
-        ":red_circle:"
+    status_texto = (
+        "CRÍTICO"
         if any(r.status_geral == "CRÍTICO" for r in relatorios)
-        else (":large_yellow_circle:" if em_risco else ":large_green_circle:")
+        else ("ALERTA" if em_risco else "ESTÁVEL")
     )
 
     linhas_servidores = []
     for srv in relatorios:
-        icone = (
-            ":rotating_light:"
-            if srv.status_geral == "CRÍTICO"
-            else (":warning:" if srv.status_geral == "ALERTA" else ":white_check_mark:")
-        )
+        runway_cpu_fmt = srv.cpu.runway_texto.replace(">", "acima de")
+        runway_ram_fmt = srv.ram.runway_texto.replace(">", "acima de")
+
         linhas_servidores.append(
-            f"{icone} *{srv.hostname}* (`{srv.status_geral}`)\n"
+            f"*{srv.hostname}* (`{srv.status_geral}`)\n"
             f"      • *CPU ({janela_cpu}m):* `{srv.cpu.uso_atual:.1f}%` | Taxa: `{srv.cpu.inclinacao_min:+.3f}%/m` | "
-            f"Runway: *{srv.cpu.runway_texto}* (R² `{srv.cpu.r2:.2f}`)\n"
+            f"Runway: *{runway_cpu_fmt}* (R² `{srv.cpu.r2:.2f}`)\n"
             f"      • *RAM ({janela_ram}m):* `{srv.ram.uso_atual:.1f}%` | Taxa: `{srv.ram.inclinacao_min:+.3f}%/m` | "
-            f"Runway: *{srv.ram.runway_texto}* (R² `{srv.ram.r2:.2f}`)"
+            f"Runway: *{runway_ram_fmt}* (R² `{srv.ram.r2:.2f}`)"
         )
 
     recomendacoes = gerar_recomendacoes(relatorios)
@@ -645,14 +643,14 @@ def montar_blocks_slack(
             "type": "header",
             "text": {
                 "type": "plain_text",
-                "text": "📊 Low Latency — Relatório Preditivo de Saturação",
-                "emoji": True,
+                "text": "Low Latency — Relatório Preditivo de Saturação",
+                "emoji": False,
             },
         },
         {
             "type": "section",
             "fields": [
-                {"type": "mrkdwn", "text": f"*Status Geral:*\n{status_emoji} {len(em_risco)}/{len(relatorios)} servidores em risco"},
+                {"type": "mrkdwn", "text": f"*Status Geral:*\n[{status_texto}] {len(em_risco)}/{len(relatorios)} servidores em risco"},
                 {"type": "mrkdwn", "text": f"*Emissão (BRT):*\n{emitido_em}"},
                 {"type": "mrkdwn", "text": f"*Janelas OLS:*\nCPU `{janela_cpu}m` • RAM `{janela_ram}m`"},
                 {"type": "mrkdwn", "text": f"*Nós Monitorados:*\n{len(relatorios)} servidores ativos"},
@@ -684,7 +682,7 @@ def montar_blocks_slack(
                 "elements": [
                     {
                         "type": "button",
-                        "text": {"type": "plain_text", "text": "📄 Baixar Relatório PDF", "emoji": True},
+                        "text": {"type": "plain_text", "text": "Baixar Relatório PDF", "emoji": False},
                         "style": "primary",
                         "url": url_download_pdf,
                     }
@@ -753,7 +751,7 @@ def enviar_para_slack(
             json={
                 "files": [{"id": dados_url["file_id"], "title": f"Relatório Preditivo Low Latency ({emitido_em})"}],
                 "channel_id": channel_id,
-                "initial_comment": "📄 Versão executiva completa em PDF disponível para download acima.",
+                "initial_comment": "Versão executiva completa em PDF disponível para download acima.",
             },
             timeout=20,
         )
