@@ -31,10 +31,10 @@
 
             <nav class="botoes-dashboards" aria-label="Dashboards individuais">
                 <a href="dash-kajio.html" class="botao-nav">Diagnóstico</a>
-                <a href="dashboard-preditiva.html" class="botao-nav ativo">Saturação preditiva</a>
+                <a href="dashboard-preditiva.html" class="botao-nav">Saturação preditiva</a>
                 <a href="dash-marcela.html" class="botao-nav">Disponibilidade de Servidores</a>
                 <a href="dash-lara.html" class="botao-nav">Detecção de Anomalias</a>
-                <a href="dash-jonas.html" class="botao-nav">Gateway de Ordens</a>
+                <a href="dash-jonas.html" class="botao-nav ativo">Gateway de Ordens</a>
             </nav>
 
             <div class="botoes-nav">
@@ -800,6 +800,12 @@
             await carregarLeituras();
             setInterval(carregarLeituras, 1000);
         })();
+
+        const paginaAtual = window.location.pathname.split("/").pop();
+        document.querySelectorAll(".navbar .botao-nav[href]").forEach((link) => {
+            const destino = link.getAttribute("href").split("/").pop();
+            link.classList.toggle("ativo", destino === paginaAtual);
+        });
     </script>
 </body>
 
