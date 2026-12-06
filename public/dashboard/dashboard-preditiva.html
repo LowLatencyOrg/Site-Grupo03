@@ -15,15 +15,23 @@
     <link rel="stylesheet" href="../css/dashboard-preditiva.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <style>
-        /* Ajustes de respiro e limpeza visual */
         .preditiva-container {
             gap: 18px;
             padding-top: 18px;
         }
 
         .barra-controle-sre {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
             padding: 12px 18px;
             border-color: rgba(148, 163, 184, 0.14);
+        }
+
+        .barra-controle-sre h1 {
+            text-align: left;
+            margin: 0;
         }
 
         .grid-kpis-preditivos {
@@ -106,6 +114,7 @@
         .canvas-wrapper {
             height: 310px;
         }
+
         .navbar .btn-voltar-principal {
             margin-left: auto;
             white-space: nowrap;
@@ -121,7 +130,7 @@
 
 <body class="preditiva-body">
 
-   <header class="navbar">
+    <header class="navbar">
         <div class="conteiner navbar-conteudo">
             <a href="dashboard-principal.html" class="logo">
                 <img src="../assets/icon/logobranca.png" class="logo-imagem" alt="Logo LowLatency">
@@ -144,10 +153,7 @@
 
     <main class="preditiva-container">
 
-        <!-- Barra de Controles -->
         <section class="barra-controle-sre">
-            <h1>Saturação Preditiva</h1>
-
             <div class="controles-inline">
                 <div class="filtro-inline">
                     <label for="selectServidor">SERVIDOR</label>
@@ -169,16 +175,12 @@
                     <span class="pulso-live"></span>
                     <span id="ultimaAtualizacao">--:--:--</span>
                 </div>
-
-                <button type="button" class="btn-jira-manual" onclick="abrirModalJira()">
-                    Abrir Chamado
-                </button>
             </div>
+
+            <h1>Saturação Preditiva</h1>
         </section>
 
-        <!-- 4 Cards de KPIs Enxutos -->
         <section class="grid-kpis-preditivos">
-            <!-- KPI 1: Runway CPU -->
             <article class="card-kpi" id="cardKpiCpu">
                 <div class="kpi-topo">
                     <span class="kpi-titulo">Runway CPU (15m)</span>
@@ -191,7 +193,6 @@
                 </div>
             </article>
 
-            <!-- KPI 2: Runway RAM -->
             <article class="card-kpi" id="cardKpiRam">
                 <div class="kpi-topo">
                     <span class="kpi-titulo" id="tituloCardRam">Runway RAM (3h)</span>
@@ -204,7 +205,6 @@
                 </div>
             </article>
 
-            <!-- KPI 3: Uso Atual -->
             <article class="card-kpi">
                 <div class="kpi-topo">
                     <span class="kpi-titulo">Uso Atual</span>
@@ -231,7 +231,6 @@
                 </div>
             </article>
 
-            <!-- KPI 4: Confiabilidade R² -->
             <article class="card-kpi">
                 <div class="kpi-topo">
                     <span class="kpi-titulo">Aderência do Modelo</span>
@@ -245,9 +244,7 @@
             </article>
         </section>
 
-        <!-- Gráficos Lado a Lado -->
         <section class="grid-graficos-preditivos">
-            <!-- Gráfico 1: Projeção Linear -->
             <article class="card-grafico">
                 <div class="grafico-cabecalho">
                     <h2 id="tituloGraficoProjecao">Projeção — CPU (15 min)</h2>
@@ -272,7 +269,6 @@
                 </div>
             </article>
 
-            <!-- Gráfico 2: Comparação entre Servidores -->
             <article class="card-grafico">
                 <div class="grafico-cabecalho">
                     <h2 id="tituloGraficoComparacao">Servidores — Uso Atual (%)</h2>
@@ -299,43 +295,6 @@
         </section>
 
     </main>
-
-    <!-- Modal Manual para Abertura de Chamado no Jira -->
-    <!-- Modal Manual para Abertura de Chamado no Jira -->
-    <div class="modal-overlay" id="modalJiraOverlay">
-        <div class="modal-box">
-            <h3>Abrir Chamado Preditivo no Jira</h3>
-            <div class="campo-modal">
-                <label for="jiraComponente">Componente</label>
-                <select id="jiraComponente">
-                    <option value="CPU">CPU</option>
-                    <option value="RAM">RAM</option>
-                </select>
-            </div>
-            <div class="campo-modal">
-                <label for="jiraSeveridade">Severidade</label>
-                <select id="jiraSeveridade">
-                    <option value="Critica">Crítica (Saturação Iminente)</option>
-                    <option value="Alta" selected>Alta (Tendência Confirmada)</option>
-                </select>
-            </div>
-            <div class="campo-modal">
-                <label for="jiraTitulo">Resumo do Chamado</label>
-                <input type="text" id="jiraTitulo" maxlength="160">
-            </div>
-            <div class="campo-modal">
-                <label for="jiraDescricao">Diagnóstico Técnico da Regressão</label>
-                <textarea id="jiraDescricao"></textarea>
-            </div>
-            <div class="feedback-jira" id="feedbackJira"></div>
-            <div class="modal-botoes">
-                <button type="button" class="btn-secundario" onclick="fecharModalJira()">Cancelar</button>
-                <button type="button" class="btn-jira-manual" id="btnConfirmarJira" onclick="enviarChamadoJiraManual()">
-                    Criar Ticket no Jira
-                </button>
-            </div>
-        </div>
-    </div>
 
     <script>
         let chartProjecao = null;
@@ -571,7 +530,6 @@
         function atualizarKpis(dados) {
             const { cpu, ram } = dados;
 
-            // KPI 1: CPU
             document.getElementById("valorRunwayCpu").textContent = formatarRunwayCurto(cpu.runwayTexto);
             document.getElementById("taxaCpu").textContent =
                 `${cpu.inclinacao >= 0 ? "+" : ""}${cpu.inclinacao.toFixed(2)}%/min`;
@@ -583,7 +541,6 @@
                 cpu.statusLabel
             );
 
-            // KPI 2: RAM
             const janelaSelect = document.getElementById("selectJanelaRam");
             const textoJanela = janelaSelect.options[janelaSelect.selectedIndex].text;
             document.getElementById("tituloCardRam").textContent = `Runway RAM (${textoJanela})`;
@@ -598,7 +555,6 @@
                 ram.statusLabel
             );
 
-            // KPI 3: Uso Atual
             document.getElementById("usoAtualCpu").textContent = `${cpu.usoAtual.toFixed(1)}%`;
             document.getElementById("usoAtualRam").textContent = `${ram.usoAtual.toFixed(1)}%`;
 
@@ -931,99 +887,6 @@
 
             chartComparacao.data.labels = labels;
             chartComparacao.update("none");
-        }
-
-        /* ==========================================================================
-           Modal Manual Jira (/api/jira/chamados)
-           ========================================================================== */
-        function abrirModalJira() {
-            const modal = document.getElementById("modalJiraOverlay");
-            const feedback = document.getElementById("feedbackJira");
-            feedback.style.display = "none";
-
-            const focoCpu = componenteAtivo === "cpu";
-            const nomeComp = focoCpu ? "CPU" : "RAM";
-            document.getElementById("jiraComponente").value = nomeComp;
-
-            if (ultimaAnaliseAtual) {
-                const { servidor, cpu, ram } = ultimaAnaliseAtual;
-                const alvo = focoCpu ? cpu : ram;
-
-                document.getElementById("jiraSeveridade").value =
-                    alvo.severidade === "critico" ? "Critica" : "Alta";
-
-                document.getElementById("jiraTitulo").value =
-                    `[Preditivo] ${nomeComp} atingirá 100% em ${alvo.runwayTexto} - ${servidor.hostname}`;
-
-                document.getElementById("jiraDescricao").value =
-                    `Análise Preditiva Low Latency (Ambiente B3)\n` +
-                    `Servidor: ${servidor.hostname} (ID #${servidor.id_servidor})\n` +
-                    `CPU Atual: ${cpu.usoAtual.toFixed(1)}% | Taxa: ${cpu.inclinacao.toFixed(3)}%/min | Runway: ${cpu.runwayTexto} (R²: ${cpu.r2.toFixed(2)})\n` +
-                    `RAM Atual: ${ram.usoAtual.toFixed(1)}% | Taxa: ${ram.inclinacao.toFixed(3)}%/min | Runway: ${ram.runwayTexto} (R²: ${ram.r2.toFixed(2)})\n\n` +
-                    `Ação preventiva solicitada antes de saturação de recurso.`;
-            }
-
-            modal.classList.add("aberto");
-        }
-
-        function fecharModalJira() {
-            document.getElementById("modalJiraOverlay").classList.remove("aberto");
-        }
-
-        async function enviarChamadoJiraManual() {
-            const selectSrv = document.getElementById("selectServidor");
-            const hostnameFallback = selectSrv.options[selectSrv.selectedIndex]?.text || "matching-engine-01";
-            const servidor = ultimaAnaliseAtual?.servidor?.hostname || hostnameFallback;
-            const componente = document.getElementById("jiraComponente").value;
-            const severidade = document.getElementById("jiraSeveridade").value;
-            const titulo = document.getElementById("jiraTitulo").value.trim();
-            const descricao = document.getElementById("jiraDescricao").value.trim();
-            const feedback = document.getElementById("feedbackJira");
-            const btn = document.getElementById("btnConfirmarJira");
-
-            if (!titulo || !descricao) {
-                feedback.style.display = "block";
-                feedback.style.color = "#eab308";
-                feedback.textContent = "Preencha o resumo e a descrição antes de enviar.";
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = "Enviando...";
-
-            try {
-                const resposta = await fetch("/api/jira/chamados", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        servidor,
-                        componente,
-                        severidade,
-                        titulo,
-                        descricao
-                    })
-                });
-
-                const dados = await resposta.json().catch(() => ({}));
-
-                if (!resposta.ok) {
-                    const detalhe = dados.detalhes ? ` (${JSON.stringify(dados.detalhes)})` : "";
-                    throw new Error((dados.erro || "Erro ao criar chamado no Jira.") + detalhe);
-                }
-
-                feedback.style.display = "block";
-                feedback.style.color = "#68dda8";
-                feedback.innerHTML = dados.chave && dados.url
-                    ? `Chamado criado: <a href="${dados.url}" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:underline;">${dados.chave}</a>`
-                    : "Chamado criado com sucesso no Jira Service Management!";
-            } catch (erro) {
-                feedback.style.display = "block";
-                feedback.style.color = "#f87171";
-                feedback.textContent = `Falha: ${erro.message}`;
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "Criar Ticket no Jira";
-            }
         }
     </script>
 </body>
